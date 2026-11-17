@@ -98,7 +98,7 @@ export function Navigation() {
         <div className="hidden md:flex items-center gap-3">
           <ThemeToggle />
           <a
-            href="/Vishal_Sharma_MERN.pdf?v=2"
+            href="/Vishal_Sharma_MERN.pdf?v=3"
             target="_blank"
             rel="noopener noreferrer"
             className="group relative inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-accent text-accent-foreground font-semibold text-xs tracking-wide shadow-md shadow-accent/15 hover:opacity-90 transition-all duration-200"
@@ -144,9 +144,9 @@ export function Navigation() {
                 </Link>
               ))}
               <a
-                href="/Vishal_Sharma_MERN.pdf?v=2"
+                href="/Vishal_Sharma_MERN.pdf?v=3"
                 target="_blank"
-                rel="noopener noreferrer"
+                // rel="noopener noreferrer"
                 onClick={() => setIsOpen(false)}
                 className="mt-2 w-full py-2.5 rounded-xl bg-accent text-accent-foreground font-bold text-xs text-center block shadow-md shadow-accent/20"
               >

@@ -1,14 +1,19 @@
 import { MetadataRoute } from 'next';
  
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://vishalsharma.dev';
+  const rawBaseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://vishalsharma.dev';
+  const baseUrl = rawBaseUrl.replace(/\/+$/, '');
 
   return {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/api/', '/private/'],
+      disallow: ['/api/', '/admin/', '/private/'],
     },
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap: [
+      `${baseUrl}/sitemap.xml`,
+      `${baseUrl}/blog/sitemap.xml`,
+    ],
   };
 }
+

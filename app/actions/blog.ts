@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { calculateReadTime, slugify } from "@/lib/utils";
+import { deleteCloudinaryAsset } from "@/lib/cloudinary";
 
 // Helper to get authenticated user ID or fallback to database admin in local dev
 async function getAuthorId(): Promise<string> {
@@ -265,6 +266,22 @@ export async function updatePostAction(id: string, data: z.infer<typeof PostSche
 // 6. Delete Post Action
 export async function deletePostAction(id: string) {
   await getAuthorId();
+
+  // Clean up any associated Cloudinary assets prior to cascade DB deletion
+  try {
+    const images = await prisma.blogImage.findMany({
+      where: { postId: id },
+      select: { publicId: true },
+    });
+    for (const img of images) {
+      if (img.publicId) {
+        await deleteCloudinaryAsset(img.publicId).catch(() => null);
+      }
+    }
+  } catch (err) {
+    console.error("Error cleaning up Cloudinary assets during post deletion:", err);
+  }
+
   const post = await prisma.post.delete({ where: { id } });
   safeRevalidate("/");
   safeRevalidate("/blog");

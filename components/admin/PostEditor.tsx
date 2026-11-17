@@ -141,7 +141,7 @@ export default function PostEditor({ initialData }: PostEditorProps) {
 
       setCoverImage(data.url);
       if (!ogImage) setOgImage(data.url);
-      toast.success("Cover image saved to PostgreSQL buffer!");
+      toast.success("Cover image uploaded to Cloudinary CDN!");
     } catch (err: any) {
       toast.error(err.message || "Failed to upload cover image.");
     } finally {
@@ -289,7 +289,7 @@ export default function PostEditor({ initialData }: PostEditorProps) {
               </span>
             </div>
             <p className="text-[11px] text-muted-foreground font-mono flex items-center gap-1.5 mt-0.5">
-              <span>PostgreSQL buffer storage</span>
+              <span>Cloudinary CDN</span>
               <span>&bull;</span>
               <span>Tiptap WYSIWYG</span>
               <span>&bull;</span>
@@ -495,7 +495,7 @@ export default function PostEditor({ initialData }: PostEditorProps) {
                 Article Body (Tiptap Rich-Text Editor) *
               </Label>
               <span className="text-[11px] text-muted-foreground font-mono">
-                Rich text &bull; Code blocks &bull; PostgreSQL image buffer
+                Rich text &bull; Code blocks &bull; Cloudinary CDN images
               </span>
             </div>
 
@@ -616,7 +616,7 @@ export default function PostEditor({ initialData }: PostEditorProps) {
                     {isUploadingCover ? (
                       <>
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Uploading to PostgreSQL...</span>
+                        <span>Uploading to Cloudinary...</span>
                       </>
                     ) : (
                       <>
@@ -626,7 +626,7 @@ export default function PostEditor({ initialData }: PostEditorProps) {
                     )}
                   </label>
                   <p className="text-[10px] text-muted-foreground">
-                    Stored as binary byte buffer in PostgreSQL. Max 10MB.
+                    Uploaded directly to Cloudinary CDN. Max 10MB.
                   </p>
                 </div>
 

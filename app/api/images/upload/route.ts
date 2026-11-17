@@ -1,12 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { uploadImageBuffer, isCloudinaryConfigured } from "@/lib/cloudinary";
 
 export async function POST(req: NextRequest) {
   try {
     const session = await getSession();
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    if (!isCloudinaryConfigured()) {
+      return NextResponse.json(
+        {
+          error:
+            "Cloudinary credentials missing. Please set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET in your .env or .env.local file.",
+        },
+        { status: 500 }
+      );
     }
 
     const formData = await req.formData();
@@ -31,7 +41,7 @@ export async function POST(req: NextRequest) {
 
     if (!allowedTypes.includes(file.type)) {
       return NextResponse.json(
-        { error: `Unsupported file format: ${file.type}. Please upload JPG, PNG, WEBP, GIF, or SVG.` },
+        { error: `Unsupported file format: ${file.type}. Please upload JPG, PNG, WEBP, GIF, SVG, or AVIF.` },
         { status: 400 }
       );
     }
@@ -49,33 +59,29 @@ export async function POST(req: NextRequest) {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    // Save directly into PostgreSQL
-    const image = await prisma.blogImage.create({
-      data: {
-        filename: file.name,
-        mimeType: file.type,
-        data: buffer,
-        size: file.size,
-        altText: altText || null,
-        caption: caption || null,
-        postId: postId || null,
-      },
+    // Upload directly to Cloudinary CDN
+    const uploadResult = await uploadImageBuffer(buffer, {
+      filename: file.name,
     });
 
-    const publicUrl = `/api/images/${image.id}`;
-
+    // Return the Cloudinary CDN URL directly without storing raw binary data in database
     return NextResponse.json({
       success: true,
-      id: image.id,
-      url: publicUrl,
-      filename: image.filename,
-      size: image.size,
-      mimeType: image.mimeType,
+      url: uploadResult.secureUrl,
+      publicId: uploadResult.publicId,
+      filename: file.name,
+      size: uploadResult.bytes || file.size,
+      width: uploadResult.width,
+      height: uploadResult.height,
+      mimeType: file.type,
+      altText: altText || null,
+      caption: caption || null,
+      postId: postId || null,
     });
   } catch (error: any) {
-    console.error("Image upload error:", error);
+    console.error("Cloudinary image upload error:", error);
     return NextResponse.json(
-      { error: error.message || "Failed to upload image into database." },
+      { error: error.message || "Failed to upload image to Cloudinary." },
       { status: 500 }
     );
   }

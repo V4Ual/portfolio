@@ -76,9 +76,13 @@ model Post {
 
 model BlogImage {
   id        String   @id @default(uuid())
+  url       String   @default("")
+  publicId  String?  @unique
   filename  String
   mimeType  String
-  data      Bytes
+  format    String?
+  width     Int?
+  height    Int?
   size      Int
   altText   String?
   caption   String?
@@ -86,6 +90,8 @@ model BlogImage {
   post      Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 
+  @@index([publicId])
+  @@index([postId])
   @@map("blog_images")
 }
 

@@ -1,10 +1,13 @@
 import { MetadataRoute } from 'next';
 import { prisma } from '@/lib/prisma';
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://vishalsharma.dev';
+export const revalidate = 3600; // Revalidate dynamic sitemap at most every hour
 
-  // Base routes
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const rawBaseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://vishalsharma.dev';
+  const baseUrl = rawBaseUrl.replace(/\/+$/, '');
+
+  // Base static routes
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}`,
@@ -25,8 +28,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       where: { published: true },
       select: {
         slug: true,
+        coverImage: true,
         updatedAt: true,
         publishedAt: true,
+      },
+      orderBy: {
+        publishedAt: 'desc',
       },
     });
 
@@ -35,6 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: post.updatedAt || post.publishedAt || new Date(),
       changeFrequency: 'weekly',
       priority: 0.7,
+      ...(post.coverImage ? { images: [post.coverImage] } : {}),
     }));
 
     return [...staticRoutes, ...dynamicBlogRoutes];
@@ -43,3 +51,4 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return staticRoutes;
   }
 }
+

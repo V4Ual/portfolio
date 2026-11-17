@@ -553,7 +553,7 @@ export default function TiptapEditor({ content, onChange, postId, onEditorReady 
 
   if (!editor) return null;
 
-  // Handle local image file upload directly to PostgreSQL
+  // Handle local image file upload to Cloudinary CDN
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -586,7 +586,7 @@ export default function TiptapEditor({ content, onChange, postId, onEditorReady 
         .setImage({ src: data.url, alt: imageAlt || file.name, title: imageCaption || undefined })
         .run();
 
-      toast.success("Image uploaded & stored in database!");
+      toast.success("Image uploaded to Cloudinary CDN!");
       setImageDialogOpen(false);
       savedImageRangeRef.current = null;
       setImageAlt("");
@@ -1379,17 +1379,17 @@ export default function TiptapEditor({ content, onChange, postId, onEditorReady 
                 {isUploading ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Saving buffer to PostgreSQL...</span>
+                    <span>Uploading to Cloudinary CDN...</span>
                   </>
                 ) : (
                   <>
                     <Upload className="w-4 h-4" />
-                    <span>Upload Image from Device</span>
+                    <span>Upload Image to Cloudinary</span>
                   </>
                 )}
               </label>
               <p className="text-[11px] text-muted-foreground">
-                Supports PNG, JPG, WebP, GIF, SVG. Direct byte storage in PostgreSQL.
+                Supports PNG, JPG, WebP, GIF, SVG, AVIF. Streamed to Cloudinary Edge CDN.
               </p>
             </div>
 

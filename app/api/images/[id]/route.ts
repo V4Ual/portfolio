@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { deleteCloudinaryAsset } from "@/lib/cloudinary";
 
 export async function GET(
   req: NextRequest,
@@ -11,22 +12,22 @@ export async function GET(
 
     const image = await prisma.blogImage.findUnique({
       where: { id },
+      select: { url: true },
     });
 
-    if (!image) {
+    if (!image || !image.url) {
       return new NextResponse("Image not found", { status: 404 });
     }
 
-    return new NextResponse(image.data, {
-      status: 200,
+    // Redirect requests to the Cloudinary CDN URL with cache headers
+    return NextResponse.redirect(image.url, {
+      status: 307,
       headers: {
-        "Content-Type": image.mimeType,
-        "Content-Length": image.size.toString(),
         "Cache-Control": "public, max-age=31536000, immutable",
       },
     });
   } catch (error) {
-    console.error("Error serving image from database:", error);
+    console.error("Error redirecting image to Cloudinary CDN:", error);
     return new NextResponse("Internal Server Error", { status: 500 });
   }
 }
@@ -42,6 +43,22 @@ export async function DELETE(
     }
 
     const { id } = await params;
+
+    const image = await prisma.blogImage.findUnique({
+      where: { id },
+      select: { id: true, publicId: true },
+    });
+
+    if (!image) {
+      return NextResponse.json({ error: "Image not found." }, { status: 404 });
+    }
+
+    // Destroy asset on Cloudinary if publicId exists
+    if (image.publicId) {
+      await deleteCloudinaryAsset(image.publicId);
+    }
+
+    // Delete record from PostgreSQL
     await prisma.blogImage.delete({
       where: { id },
     });
