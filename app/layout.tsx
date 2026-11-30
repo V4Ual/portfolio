@@ -147,6 +147,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        <meta name="google-site-verification" content="-VuMUnznkjDbco3yRl4Gpwrfa1VOucXNyBhNaqXHdtA" />
       </head>
       <body className="font-sans antialiased">
         <ThemeProvider
