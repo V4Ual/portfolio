@@ -24,17 +24,20 @@ export async function Blog() {
   if (posts.length === 0) return null;
 
   return (
-    <section id="blog" className="py-24 px-6 border-t border-border/60 relative bg-background/50">
+    <section id="blog" className="py-24 px-6 border-t border-border/60 relative bg-background/40">
       <div className="max-w-6xl mx-auto space-y-12">
         {/* Header & Link to Full Blog Page */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/15 border border-accent/25 text-accent text-xs font-bold tracking-widest uppercase">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-cyan-500/15 to-purple-500/15 border border-accent/30 text-accent text-xs font-bold tracking-widest uppercase">
               <Sparkles className="w-3.5 h-3.5 text-accent" />
               <span>Technical Insights</span>
             </div>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-foreground">
-              Latest Articles
+              Latest{" "}
+              <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent">
+                Articles
+              </span>
             </h2>
             <p className="text-sm sm:text-base text-muted-foreground max-w-xl">
               Architectural deep dives, database design, and real-world full-stack solutions.
@@ -43,7 +46,7 @@ export async function Blog() {
 
           <Link
             href="/blog"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-card/80 border border-border/80 hover:border-accent text-foreground hover:text-accent text-xs sm:text-sm font-semibold transition-all duration-200 shadow-xs hover:shadow-md active:scale-95 group shrink-0"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-card/70 backdrop-blur-md border border-border/80 hover:border-accent text-foreground hover:text-accent text-xs sm:text-sm font-semibold transition-all duration-200 shadow-xs hover:shadow-md active:scale-95 group shrink-0"
           >
             <span>View All Articles</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -56,7 +59,7 @@ export async function Blog() {
             <Link
               key={post.id}
               href={`/blog/${post.slug}`}
-              className="group rounded-2xl border border-border/80 bg-card/60 hover:bg-card hover:border-accent/60 transition-all duration-300 flex flex-col justify-between overflow-hidden shadow-xs hover:shadow-lg hover:-translate-y-1"
+              className="group rounded-2xl border border-border/80 bg-card/55 backdrop-blur-xl hover:bg-card/80 hover:border-accent/60 transition-all duration-300 flex flex-col justify-between overflow-hidden shadow-lg shadow-black/15 hover:-translate-y-1"
             >
               <div>
                 <div className="aspect-[16/9] w-full overflow-hidden bg-muted/40 relative">
@@ -67,14 +70,14 @@ export async function Blog() {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
-                    <div className="w-full h-full bg-gradient-to-tr from-accent/20 via-primary/10 to-transparent flex items-center justify-center p-6 text-center">
-                      <span className="text-accent/60 font-mono text-xs tracking-wider uppercase font-semibold">
+                    <div className="w-full h-full bg-gradient-to-tr from-cyan-500/20 via-purple-500/10 to-transparent flex items-center justify-center p-6 text-center">
+                      <span className="text-accent/70 font-mono text-xs tracking-wider uppercase font-semibold">
                         {post.category?.name || "Architecture"}
                       </span>
                     </div>
                   )}
                   {post.category && (
-                    <span className="absolute top-3 left-3 text-[11px] font-bold px-2.5 py-1 rounded-full bg-background/90 backdrop-blur-md text-accent border border-accent/20 shadow-xs">
+                    <span className="absolute top-3 left-3 text-[11px] font-bold px-2.5 py-1 rounded-full bg-background/85 backdrop-blur-md text-accent border border-accent/25 shadow-xs">
                       {post.category.name}
                     </span>
                   )}

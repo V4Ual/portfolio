@@ -2,7 +2,6 @@
 
 import React, { useState, useMemo, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import {
   Search,
   Clock,
@@ -57,25 +56,46 @@ interface CategoryItem {
 interface BlogShowcaseProps {
   posts: PostItem[];
   categories: CategoryItem[];
+  initialFilters?: {
+    q?: string;
+    category?: string;
+    sort?: string;
+    page?: string;
+    per_page?: string;
+  };
 }
 
 type SortOption = "latest" | "popular" | "oldest";
 
-export function BlogShowcase({ posts, categories }: BlogShowcaseProps) {
-  const searchParams = useSearchParams();
-
-  // Read initial values from URL query parameters (or sensible defaults)
-  const initialQuery = searchParams?.get("q") ?? "";
-  const initialCategory = searchParams?.get("category") ?? "all";
-  const initialSort = (searchParams?.get("sort") as SortOption) ?? "latest";
-  const initialPage = parseInt(searchParams?.get("page") ?? "1", 10) || 1;
-  const initialPerPage = parseInt(searchParams?.get("per_page") ?? "6", 10) || 6;
+export function BlogShowcase({ posts, categories, initialFilters }: BlogShowcaseProps) {
+  const initialQuery = initialFilters?.q ?? "";
+  const initialCategory = initialFilters?.category ?? "all";
+  const initialSort: SortOption =
+    initialFilters?.sort === "popular" || initialFilters?.sort === "oldest"
+      ? initialFilters.sort
+      : "latest";
+  const initialPage = Math.max(1, parseInt(initialFilters?.page ?? "1", 10) || 1);
+  const initialPerPage = Math.max(1, parseInt(initialFilters?.per_page ?? "6", 10) || 6);
 
   const [searchQuery, setSearchQuery] = useState<string>(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [sortBy, setSortBy] = useState<SortOption>(initialSort);
   const [currentPage, setCurrentPage] = useState<number>(initialPage);
   const [postsPerPage, setPostsPerPage] = useState<number>(initialPerPage);
+
+  const buildPageHref = useCallback(
+    (page: number) => {
+      const params = new URLSearchParams();
+      if (searchQuery.trim()) params.set("q", searchQuery.trim());
+      if (selectedCategory && selectedCategory !== "all") params.set("category", selectedCategory);
+      if (sortBy && sortBy !== "latest") params.set("sort", sortBy);
+      if (page > 1) params.set("page", page.toString());
+      if (postsPerPage !== 6) params.set("per_page", postsPerPage.toString());
+      const queryString = params.toString();
+      return queryString ? `/blog?${queryString}` : "/blog";
+    },
+    [searchQuery, selectedCategory, sortBy, postsPerPage]
+  );
 
   // Sync state to URL seamlessly without page reload
   const updateUrl = useCallback(
@@ -573,18 +593,30 @@ export function BlogShowcase({ posts, categories }: BlogShowcaseProps) {
             className="flex items-center gap-1.5 order-1 sm:order-2"
           >
             {/* Previous Page Button */}
-            <button
-              type="button"
-              onClick={() => handlePageChange(safeCurrentPage - 1)}
-              disabled={safeCurrentPage === 1}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border/80 bg-card/80 text-foreground text-xs font-semibold hover:border-accent hover:text-accent disabled:opacity-40 disabled:pointer-events-none transition-all shadow-xs active:scale-95 cursor-pointer"
-              aria-label="Go to previous page"
-            >
-              <ChevronLeft className="w-3.5 h-3.5" />
-              <span className="hidden xs:inline">Prev</span>
-            </button>
+            {safeCurrentPage === 1 ? (
+              <span
+                aria-disabled="true"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border/80 bg-card/80 text-foreground text-xs font-semibold opacity-40 pointer-events-none transition-all shadow-xs"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+                <span className="hidden xs:inline">Prev</span>
+              </span>
+            ) : (
+              <Link
+                href={buildPageHref(safeCurrentPage - 1)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handlePageChange(safeCurrentPage - 1);
+                }}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border/80 bg-card/80 text-foreground text-xs font-semibold hover:border-accent hover:text-accent transition-all shadow-xs active:scale-95 cursor-pointer"
+                aria-label="Go to previous page"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+                <span className="hidden xs:inline">Prev</span>
+              </Link>
+            )}
 
-            {/* Numbered Page Buttons */}
+            {/* Numbered Page Links */}
             <div className="flex items-center gap-1">
               {paginationRange.map((item, index) => {
                 if (item === "...") {
@@ -602,11 +634,14 @@ export function BlogShowcase({ posts, categories }: BlogShowcaseProps) {
                 const isActive = pageNum === safeCurrentPage;
 
                 return (
-                  <button
+                  <Link
                     key={`page-${pageNum}`}
-                    type="button"
-                    onClick={() => handlePageChange(pageNum)}
-                    className={`w-8 h-8 rounded-lg text-xs font-bold transition-all duration-200 border cursor-pointer ${
+                    href={buildPageHref(pageNum)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handlePageChange(pageNum);
+                    }}
+                    className={`w-8 h-8 rounded-lg text-xs font-bold transition-all duration-200 border cursor-pointer inline-flex items-center justify-center ${
                       isActive
                         ? "bg-accent text-accent-foreground border-accent shadow-xs shadow-accent/25 scale-105"
                         : "bg-card/70 border-border/80 text-muted-foreground hover:text-foreground hover:border-border hover:bg-card"
@@ -615,22 +650,34 @@ export function BlogShowcase({ posts, categories }: BlogShowcaseProps) {
                     aria-label={`Page ${pageNum}`}
                   >
                     {pageNum}
-                  </button>
+                  </Link>
                 );
               })}
             </div>
 
             {/* Next Page Button */}
-            <button
-              type="button"
-              onClick={() => handlePageChange(safeCurrentPage + 1)}
-              disabled={safeCurrentPage === totalPages}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border/80 bg-card/80 text-foreground text-xs font-semibold hover:border-accent hover:text-accent disabled:opacity-40 disabled:pointer-events-none transition-all shadow-xs active:scale-95 cursor-pointer"
-              aria-label="Go to next page"
-            >
-              <span className="hidden xs:inline">Next</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
+            {safeCurrentPage === totalPages ? (
+              <span
+                aria-disabled="true"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border/80 bg-card/80 text-foreground text-xs font-semibold opacity-40 pointer-events-none transition-all shadow-xs"
+              >
+                <span className="hidden xs:inline">Next</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </span>
+            ) : (
+              <Link
+                href={buildPageHref(safeCurrentPage + 1)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handlePageChange(safeCurrentPage + 1);
+                }}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border/80 bg-card/80 text-foreground text-xs font-semibold hover:border-accent hover:text-accent transition-all shadow-xs active:scale-95 cursor-pointer"
+                aria-label="Go to next page"
+              >
+                <span className="hidden xs:inline">Next</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </Link>
+            )}
           </nav>
         </div>
       )}

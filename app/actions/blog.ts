@@ -42,6 +42,16 @@ function safeRevalidate(path: string) {
   }
 }
 
+function revalidateBlogRoutes(slugs: Array<string | null | undefined> = []) {
+  const paths = new Set(["/", "/blog", "/sitemap.xml", "/blog/sitemap.xml", "/admin", "/admin/posts"]);
+  for (const slug of slugs) {
+    if (slug) paths.add(`/blog/${slug}`);
+  }
+  for (const path of paths) {
+    safeRevalidate(path);
+  }
+}
+
 // 1. Admin Login Action
 export async function loginAction(prevState: any, formData: FormData) {
   const email = formData.get("email") as string;
@@ -163,11 +173,7 @@ export async function createPostAction(data: z.infer<typeof PostSchema>) {
     }
   }
 
-  safeRevalidate("/");
-  safeRevalidate("/blog");
-  safeRevalidate(`/blog/${slug}`);
-  safeRevalidate("/admin");
-  safeRevalidate("/admin/posts");
+  revalidateBlogRoutes([slug]);
   return { success: true, slug: post.slug, id: post.id };
 }
 
@@ -252,14 +258,7 @@ export async function updatePostAction(id: string, data: z.infer<typeof PostSche
     }
   }
 
-  safeRevalidate("/");
-  safeRevalidate("/blog");
-  safeRevalidate(`/blog/${slug}`);
-  if (currentPost?.slug && currentPost.slug !== slug) {
-    safeRevalidate(`/blog/${currentPost.slug}`);
-  }
-  safeRevalidate("/admin");
-  safeRevalidate("/admin/posts");
+  revalidateBlogRoutes([slug, currentPost?.slug]);
   return { success: true, slug: updated.slug, id: updated.id };
 }
 
@@ -283,11 +282,7 @@ export async function deletePostAction(id: string) {
   }
 
   const post = await prisma.post.delete({ where: { id } });
-  safeRevalidate("/");
-  safeRevalidate("/blog");
-  safeRevalidate(`/blog/${post.slug}`);
-  safeRevalidate("/admin");
-  safeRevalidate("/admin/posts");
+  revalidateBlogRoutes([post.slug]);
   return { success: true };
 }
 
@@ -309,11 +304,7 @@ export async function togglePublishAction(id: string) {
     },
   });
 
-  safeRevalidate("/");
-  safeRevalidate("/blog");
-  safeRevalidate(`/blog/${post.slug}`);
-  safeRevalidate("/admin");
-  safeRevalidate("/admin/posts");
+  revalidateBlogRoutes([post.slug]);
   return { success: true, published: newPublishedState, status: newStatus };
 }
 
@@ -332,11 +323,7 @@ export async function publishPostAction(id: string) {
     },
   });
 
-  safeRevalidate("/");
-  safeRevalidate("/blog");
-  safeRevalidate(`/blog/${post.slug}`);
-  safeRevalidate("/admin");
-  safeRevalidate("/admin/posts");
+  revalidateBlogRoutes([post.slug]);
   return { success: true, published: true, status: "PUBLISHED" };
 }
 
@@ -354,11 +341,7 @@ export async function unpublishPostAction(id: string) {
     },
   });
 
-  safeRevalidate("/");
-  safeRevalidate("/blog");
-  safeRevalidate(`/blog/${post.slug}`);
-  safeRevalidate("/admin");
-  safeRevalidate("/admin/posts");
+  revalidateBlogRoutes([post.slug]);
   return { success: true, published: false, status: "UNPUBLISHED" };
 }
 

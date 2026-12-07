@@ -1,8 +1,8 @@
 import { MetadataRoute } from 'next';
- 
+import { getBaseUrl } from '@/lib/utils';
+
 export default function robots(): MetadataRoute.Robots {
-  const rawBaseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://vishalsharma.dev';
-  const baseUrl = rawBaseUrl.replace(/\/+$/, '');
+  const baseUrl = getBaseUrl();
 
   return {
     rules: {

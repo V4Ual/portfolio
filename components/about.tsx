@@ -2,6 +2,7 @@
 
 import React from "react";
 import { motion } from "motion/react";
+import { SpotlightCard } from "./reactbits/SpotlightCard";
 import { Server, Layout, Database, Wrench, ShieldCheck, Zap } from "lucide-react";
 
 export function About() {
@@ -48,9 +49,12 @@ export function About() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground"
+            className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground"
           >
-            About Vishal Sharma
+            About{" "}
+            <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent">
+              Vishal Sharma
+            </span>
           </motion.h2>
 
           <motion.p
@@ -60,7 +64,8 @@ export function About() {
             transition={{ delay: 0.2 }}
             className="text-muted-foreground text-base leading-relaxed"
           >
-            Full-Stack Software Engineer specialized in architecting high-performance <span className="text-foreground font-semibold">PERN stack</span> (PostgreSQL, Express.js, React, Node.js) web applications, scalable backend microservices, and modern Next.js interfaces.
+            Full-Stack Software Engineer specialized in architecting high-performance{" "}
+            <span className="text-foreground font-semibold">PERN stack</span> (PostgreSQL, Express.js, React, Node.js) web applications, scalable backend microservices, and modern Next.js interfaces.
           </motion.p>
         </div>
 
@@ -74,10 +79,11 @@ export function About() {
             transition={{ duration: 0.5 }}
             className="lg:col-span-6 flex"
           >
-            <div className="p-8 rounded-2xl border border-border bg-card/60 backdrop-blur-md flex flex-col justify-between h-full space-y-6">
+            <SpotlightCard className="p-8 rounded-2xl border border-border/80 bg-card/55 backdrop-blur-xl flex flex-col justify-between h-full space-y-6 relative overflow-hidden">
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent" />
               <div className="space-y-5">
                 <div className="flex items-center gap-3">
-                  <div className="p-3 rounded-xl bg-accent/10 border border-accent/20 text-accent">
+                  <div className="p-3 rounded-xl bg-gradient-to-br from-cyan-500/15 to-purple-500/15 border border-accent/25 text-accent">
                     <Zap className="w-5 h-5" />
                   </div>
                   <h3 className="text-xl font-bold text-foreground">
@@ -103,7 +109,7 @@ export function About() {
                 </div>
                 <span className="text-xs font-mono text-accent">3+ Years Experience</span>
               </div>
-            </div>
+            </SpotlightCard>
           </motion.div>
 
           {/* RIGHT HIGHLIGHT CARDS */}
@@ -118,8 +124,8 @@ export function About() {
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: idx * 0.1 }}
                 >
-                  <div className="p-6 rounded-2xl border border-border bg-card/60 backdrop-blur-md h-full flex flex-col justify-between space-y-3 hover:border-accent/40 transition-colors">
-                    <div className="p-2.5 w-fit rounded-xl bg-muted border border-border text-accent">
+                  <SpotlightCard className="p-6 rounded-2xl border border-border/80 bg-card/55 backdrop-blur-xl h-full flex flex-col justify-between space-y-3 hover:border-accent/40 transition-colors">
+                    <div className="p-2.5 w-fit rounded-xl bg-gradient-to-br from-cyan-500/10 to-purple-500/10 border border-border text-accent">
                       <Icon className="w-5 h-5" />
                     </div>
                     <h4 className="text-base font-bold text-foreground">
@@ -128,7 +134,7 @@ export function About() {
                     <p className="text-muted-foreground text-xs leading-relaxed">
                       {item.desc}
                     </p>
-                  </div>
+                  </SpotlightCard>
                 </motion.div>
               );
             })}

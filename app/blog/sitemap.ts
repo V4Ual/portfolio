@@ -1,11 +1,11 @@
 import type { MetadataRoute } from 'next';
 import { prisma } from '@/lib/prisma';
+import { getBaseUrl } from '@/lib/utils';
 
 export const revalidate = 3600; // Revalidate dynamic blog sitemap every hour
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const rawBaseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://vishalsharma.dev';
-  const baseUrl = rawBaseUrl.replace(/\/+$/, '');
+  const baseUrl = getBaseUrl();
 
   // Blog main landing page
   const blogIndexRoute: MetadataRoute.Sitemap = [

@@ -1,7 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "motion/react";
+
+const SkillsCloud3D = dynamic(
+  () => import("./three/SkillsCloud3D").then((mod) => mod.SkillsCloud3D),
+  { ssr: false }
+);
 import {
   Code2,
   Server,
@@ -29,6 +35,7 @@ import {
 export function Skills() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
+  const [show3DCloud, setShow3DCloud] = useState(true);
 
   const skillCategories = [
     {
@@ -92,6 +99,11 @@ export function Skills() {
   ];
 
   const categories = ["All", ...skillCategories.map((c) => c.category)];
+
+  const allSkillNames = useMemo(
+    () => Array.from(new Set(skillCategories.flatMap((c) => c.skills.map((s) => s.name)))),
+    []
+  );
 
   const filteredCategories = skillCategories
     .map((cat) => {
@@ -160,17 +172,45 @@ export function Skills() {
             ))}
           </div>
 
-          <div className="relative w-full sm:w-60">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder="Search tech..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-1.5 rounded-full bg-card border border-border focus:border-accent text-xs text-foreground outline-none transition-colors"
-            />
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={() => setShow3DCloud((prev) => !prev)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all whitespace-nowrap cursor-pointer ${
+                show3DCloud
+                  ? "bg-accent/15 border-accent/40 text-accent"
+                  : "bg-card border-border text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {show3DCloud ? "Hide 3D Sphere" : "Show 3D Sphere"}
+            </button>
+
+            <div className="relative flex-1 sm:w-60">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <input
+                type="text"
+                placeholder="Search tech..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-9 pr-4 py-1.5 rounded-full bg-card border border-border focus:border-accent text-xs text-foreground outline-none transition-colors"
+              />
+            </div>
           </div>
         </div>
+
+        {/* INTERACTIVE 3D SKILLS CLOUD */}
+        {show3DCloud && (
+          <SkillsCloud3D
+            skills={allSkillNames}
+            activeSkill={searchQuery}
+            onSelectSkill={(skill) => {
+              setActiveCategory("All");
+              setSearchQuery((prev) =>
+                prev.toLowerCase() === skill.toLowerCase() ? "" : skill
+              );
+            }}
+          />
+        )}
 
         {/* GRID */}
         <motion.div layout className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">

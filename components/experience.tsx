@@ -4,7 +4,7 @@ import React from "react";
 import { motion } from "motion/react";
 import { SpotlightCard } from "./reactbits/SpotlightCard";
 import { DecryptedText } from "./reactbits/DecryptedText";
-import { Briefcase, Calendar, MapPin, CheckCircle2, ArrowRight } from "lucide-react";
+import { Briefcase, Calendar, MapPin, CheckCircle2 } from "lucide-react";
 
 export function Experience() {
   const experiences = [
@@ -13,7 +13,7 @@ export function Experience() {
       role: "PERN Stack Developer",
       company: "Webforest LLP",
       location: "Surat, India",
-      period: "Aug 2025 - Present",
+      period: "Aug 2025 - Oct 2026",
       status: "Current Role",
       description:
         "Building end-to-end full-stack web modules, optimizing backend REST services, and engineering responsive React interfaces.",
@@ -38,7 +38,7 @@ export function Experience() {
         "Developed and managed a POS (Point of Sale) system with inventory management, sales tracking, and order processing.",
         "Built administrative dashboards to manage products, stock levels, transactions, and franchise operations.",
         "Developed and optimized REST APIs using Node.js, Express.js, and MySQL to support reliable POS and inventory workflows.",
-        "Managed backend architecture, database design, and end-to-end application development to improve operational efficiency."
+        "Managed backend architecture, database design, and end-to-end application development to improve operational efficiency.",
       ],
       skills: ["Next.js", "React", "Node.js", "Stripe", "AWS S3", "Tailwind CSS"],
     },
@@ -52,7 +52,6 @@ export function Experience() {
       description:
         "Specialized in backend service architecture, REST API engineering, and database optimization.",
       achievements: [
-        // "Developed high-throughput Node.js microservices serving thousands of active concurrent requests.",
         "Designed relational database schemas (MySQL, PostgreSQL) with optimized indexing strategies.",
         "Built OAuth2 authentication, JWT security layers, and rate-limiting middleware.",
         "Managed cloud server infrastructure, Docker deployment, and Nginx reverse proxy configuration.",
@@ -62,7 +61,7 @@ export function Experience() {
   ];
 
   return (
-    <section id="experience" className="py-24 px-6 relative overflow-hidden bg-card/20 border-y border-border/60">
+    <section id="experience" className="py-24 px-6 relative overflow-hidden bg-card/15 border-y border-border/60">
       <div className="max-w-5xl mx-auto space-y-16">
         {/* HEADING */}
         <div className="text-center max-w-3xl mx-auto space-y-4">
@@ -71,7 +70,7 @@ export function Experience() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <span className="text-accent text-sm font-semibold tracking-widest uppercase">
+            <span className="text-accent text-xs font-bold tracking-widest uppercase">
               // Career Roadmap
             </span>
           </motion.div>
@@ -81,7 +80,7 @@ export function Experience() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="text-4xl sm:text-5xl font-extrabold tracking-tight"
+            className="text-3xl sm:text-5xl font-extrabold tracking-tight"
           >
             Work{" "}
             <DecryptedText
@@ -89,7 +88,7 @@ export function Experience() {
               speed={40}
               maxIterations={10}
               animateOn="view"
-              className="bg-gradient-to-r from-accent via-cyan-300 to-primary bg-clip-text text-transparent"
+              className="bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent"
             />
           </motion.h2>
 
@@ -98,7 +97,7 @@ export function Experience() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            className="text-muted-foreground text-lg"
+            className="text-muted-foreground text-base sm:text-lg"
           >
             My professional journey as a full-stack developer across software agencies and freelance projects.
           </motion.p>
@@ -112,7 +111,7 @@ export function Experience() {
             whileInView={{ height: "100%" }}
             viewport={{ once: true }}
             transition={{ duration: 1, ease: "easeOut" }}
-            className="absolute left-2 sm:left-3 top-2 bottom-0 w-0.5 bg-gradient-to-b from-accent via-primary to-transparent shadow-[0_0_12px_rgba(6,182,212,0.8)]"
+            className="absolute left-2 sm:left-3 top-2 bottom-0 w-0.5 bg-gradient-to-b from-cyan-400 via-blue-500 to-purple-500/20 shadow-[0_0_12px_rgba(56,189,248,0.65)]"
           />
 
           {experiences.map((exp, idx) => (
@@ -125,9 +124,9 @@ export function Experience() {
               className="relative group"
             >
               {/* TIMELINE NODE DOT */}
-              <div className="absolute -left-[23px] sm:-left-[27px] top-6 w-4 h-4 rounded-full bg-background border-2 border-accent group-hover:scale-125 group-hover:bg-accent transition-all duration-300 shadow-[0_0_10px_rgba(6,182,212,0.6)]" />
+              <div className="absolute -left-[23px] sm:-left-[27px] top-6 w-4 h-4 rounded-full bg-background border-2 border-accent group-hover:scale-125 group-hover:bg-accent transition-all duration-300 shadow-[0_0_12px_rgba(56,189,248,0.7)]" />
 
-              <SpotlightCard className="p-6 sm:p-8 border border-border/80 bg-card/60 space-y-6">
+              <SpotlightCard className="p-6 sm:p-8 border border-border/80 bg-card/60 backdrop-blur-xl space-y-6 hover:border-accent/45 transition-colors">
                 {/* HEADER ROW */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-4">
                   <div>
@@ -150,7 +149,7 @@ export function Experience() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-muted border border-border text-xs font-mono text-accent w-fit">
+                  <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-muted/70 border border-border text-xs font-mono text-accent w-fit">
                     <Calendar className="w-3.5 h-3.5" />
                     <span>{exp.period}</span>
                   </div>

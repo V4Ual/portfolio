@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import { BlogShowcase } from "@/components/BlogShowcase";
@@ -6,25 +5,46 @@ import { prisma } from "@/lib/prisma";
 import { Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "Engineering Articles & Insights | Vishal Sharma",
-  description:
-    "Explore in-depth technical articles on Next.js, TypeScript, PostgreSQL, and full-stack web development by Vishal Sharma.",
-  alternates: {
-    canonical: "/blog",
-  },
-  openGraph: {
-    title: "Engineering Articles & Insights | Vishal Sharma",
-    description:
-      "Explore in-depth technical articles on Next.js, TypeScript, PostgreSQL, and full-stack web development by Vishal Sharma.",
-    url: "/blog",
-  },
+type BlogSearchParams = {
+  q?: string;
+  category?: string;
+  sort?: string;
+  page?: string;
+  per_page?: string;
 };
 
-// Revalidate every 60 seconds
-export const revalidate = 60;
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<BlogSearchParams>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const page = parseInt(params.page ?? "1", 10) || 1;
+  const hasFilters = Boolean(params.q || (params.category && params.category !== "all") || (params.sort && params.sort !== "latest"));
+  const canonical = !hasFilters && page > 1 ? `/blog?page=${page}` : "/blog";
 
-export default async function BlogIndexPage() {
+  return {
+    title: "Engineering Articles & Insights",
+    description:
+      "Explore in-depth technical articles on Next.js, TypeScript, PostgreSQL, and full-stack web development by Vishal Sharma.",
+    alternates: {
+      canonical,
+    },
+    openGraph: {
+      title: "Engineering Articles & Insights | Vishal Sharma",
+      description:
+        "Explore in-depth technical articles on Next.js, TypeScript, PostgreSQL, and full-stack web development by Vishal Sharma.",
+      url: canonical,
+    },
+  };
+}
+
+export default async function BlogIndexPage({
+  searchParams,
+}: {
+  searchParams: Promise<BlogSearchParams>;
+}) {
+  const resolvedSearchParams = await searchParams;
   let posts: any[] = [];
   let categories: any[] = [];
 
@@ -81,20 +101,11 @@ export default async function BlogIndexPage() {
 
         {/* Full Interactive Showcase: Search, Sort Dropdown, Categories, Cards & Numbered Pagination */}
         <section id="blog" className="pt-2">
-          <Suspense
-            fallback={
-              <div className="space-y-8 animate-pulse">
-                <div className="h-10 bg-muted/60 rounded-xl w-full max-w-md" />
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {[1, 2, 3, 4, 5, 6].map((i) => (
-                    <div key={i} className="h-72 bg-card/60 rounded-2xl border border-border/60" />
-                  ))}
-                </div>
-              </div>
-            }
-          >
-            <BlogShowcase posts={posts} categories={categories} />
-          </Suspense>
+          <BlogShowcase
+            posts={posts}
+            categories={categories}
+            initialFilters={resolvedSearchParams}
+          />
         </section>
       </main>
 

@@ -4,10 +4,10 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import Image from "next/image";
 import { SpotlightCard } from "./reactbits/SpotlightCard";
+import { TiltedCard } from "./reactbits/TiltedCard";
 import { DecryptedText } from "./reactbits/DecryptedText";
 import { MagnetButton } from "./reactbits/MagnetButton";
-import { ShinyText } from "./reactbits/ShinyText";
-import { ExternalLink, Github, Sparkles, Layers, CheckCircle2, X } from "lucide-react";
+import { ExternalLink, Sparkles, CheckCircle2, X } from "lucide-react";
 
 interface Project {
   id: number;
@@ -39,7 +39,7 @@ export function Projects() {
         "Full-service Apple web application for buying certified pre-owned iPhones/iPads, trade-in device sales, and device repair bookings.",
       longDescription:
         "Telephonez is a specialized Apple hardware platform serving customers across Louisiana. Built with Next.js and Redux Toolkit, it features instant trade-in price valuation, device catalog filtering, dynamic repair appointment scheduling, and fast page loads optimized for conversion.",
-      tags: ["Next.js", "React", "Redux Toolkit", "Node.js", "Express.js", "Tailwind CSS", 'Material UI'],
+      tags: ["Next.js", "React", "Redux Toolkit", "Node.js", "Express.js", "Tailwind CSS", "Material UI"],
       live: "https://telephonez.com/",
       image: "/telephonez.png",
       highlights: [
@@ -57,7 +57,7 @@ export function Projects() {
         "Luxury private farmhouse and villa stay booking platform for family vacations, corporate retreats, and weekend getaways.",
       longDescription:
         "AlmondStay provides a premium reservation platform for curated private farmhouses and luxury villas. Built with Next.js and high-efficiency REST APIs, it features real-time date availability calendar checks, interactive high-res property photo galleries, stay duration price calculators, and guest amenity filter controls.",
-      tags: ["Next.js", "React", "Node.js", "PostgreSQL", "Tailwind CSS", "REST API", 'Material UI', "Sequelize", 'Redis',],
+      tags: ["Next.js", "React", "Node.js", "PostgreSQL", "Tailwind CSS", "REST API", "Material UI", "Sequelize", "Redis"],
       live: "https://almondstay.com/",
       image: "/almondstay.png",
       highlights: [
@@ -156,10 +156,10 @@ export function Projects() {
         "url": p.live,
         "author": {
           "@type": "Person",
-          "name": "Vishal Sharma"
-        }
-      }
-    }))
+          "name": "Vishal Sharma",
+        },
+      },
+    })),
   };
 
   return (
@@ -176,7 +176,7 @@ export function Projects() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <span className="text-accent text-sm font-semibold tracking-widest uppercase">
+            <span className="text-accent text-xs font-bold tracking-widest uppercase">
               // Featured Case Studies & Production Work
             </span>
           </motion.div>
@@ -186,7 +186,7 @@ export function Projects() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="text-4xl sm:text-5xl font-extrabold tracking-tight"
+            className="text-3xl sm:text-5xl font-extrabold tracking-tight"
           >
             Featured{" "}
             <DecryptedText
@@ -194,7 +194,7 @@ export function Projects() {
               speed={40}
               maxIterations={10}
               animateOn="view"
-              className="bg-gradient-to-r from-accent via-cyan-300 to-primary bg-clip-text text-transparent"
+              className="bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent"
             />
           </motion.h2>
 
@@ -203,13 +203,13 @@ export function Projects() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            className="text-muted-foreground text-lg"
+            className="text-muted-foreground text-base sm:text-lg"
           >
             Production web platforms and enterprise applications engineered with the PERN stack, Next.js, and high-performance databases.
           </motion.p>
         </div>
 
-        {/* PROJECTS GRID */}
+        {/* PROJECTS GRID WITH SUBTLE 3D TILT */}
         <div className="grid lg:grid-cols-3 md:grid-cols-2 gap-8">
           {projects.map((project, idx) => (
             <motion.div
@@ -217,79 +217,82 @@ export function Projects() {
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: idx * 0.15 }}
+              transition={{ duration: 0.5, delay: idx * 0.1 }}
+              className="h-full"
             >
-              <SpotlightCard className="h-full flex flex-col justify-between overflow-hidden group border border-border/80 bg-card/60 hover:border-accent/60 transition-all duration-300">
-                {/* IMAGE CONTAINER WITH ZOOM EFFECT */}
-                <div className="relative w-full h-52 overflow-hidden bg-card">
-                  <Image
-                    src={failedImages[project.id] ? "/placeholder.jpg" : project.image}
-                    alt={`${project.title} - Full-Stack Web Application by Vishal Sharma`}
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    onError={() => handleImageError(project.id)}
-                    className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-card via-card/20 to-transparent opacity-90" />
+              <TiltedCard maxRotation={7} scaleOnHover={1.02} className="h-full rounded-2xl">
+                <SpotlightCard className="h-full flex flex-col justify-between overflow-hidden group border border-border/80 bg-card/60 backdrop-blur-xl hover:border-accent/60 transition-all duration-300 shadow-lg shadow-black/20">
+                  {/* IMAGE CONTAINER WITH PARALLAX ZOOM */}
+                  <div className="relative w-full h-52 overflow-hidden bg-card">
+                    <Image
+                      src={failedImages[project.id] ? "/placeholder.jpg" : project.image}
+                      alt={`${project.title} - Full-Stack Web Application by Vishal Sharma`}
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      onError={() => handleImageError(project.id)}
+                      className="object-cover object-top group-hover:scale-108 transition-transform duration-700 ease-out"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-card via-card/25 to-transparent opacity-90" />
 
-                  {/* CATEGORY BADGE */}
-                  <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-background/80 backdrop-blur-md border border-border text-xs font-medium text-accent">
-                    {project.category}
-                  </div>
-                </div>
-
-                {/* CONTENT */}
-                <div className="p-6 flex flex-col flex-grow justify-between space-y-4">
-                  <div className="space-y-2">
-                    <h3 className="text-xl font-bold text-foreground group-hover:text-accent transition-colors">
-                      {project.title}
-                    </h3>
-                    <p className="text-muted-foreground text-sm line-clamp-3 leading-relaxed">
-                      {project.description}
-                    </p>
+                    {/* CATEGORY BADGE */}
+                    <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-background/80 backdrop-blur-md border border-border/80 text-[11px] font-semibold text-accent">
+                      {project.category}
+                    </div>
                   </div>
 
-                  {/* TAGS */}
-                  <div className="flex flex-wrap gap-1.5 pt-2">
-                    {project.tags.slice(0, 4).map((tag) => (
-                      <span
-                        key={tag}
-                        className="text-xs px-2.5 py-1 rounded-lg bg-accent/10 border border-accent/20 text-accent font-mono"
+                  {/* CONTENT */}
+                  <div className="p-6 flex flex-col flex-grow justify-between space-y-4">
+                    <div className="space-y-2">
+                      <h3 className="text-xl font-bold text-foreground group-hover:text-accent transition-colors">
+                        {project.title}
+                      </h3>
+                      <p className="text-muted-foreground text-sm line-clamp-3 leading-relaxed">
+                        {project.description}
+                      </p>
+                    </div>
+
+                    {/* TAGS */}
+                    <div className="flex flex-wrap gap-1.5 pt-2">
+                      {project.tags.slice(0, 4).map((tag) => (
+                        <span
+                          key={tag}
+                          className="text-[11px] px-2.5 py-1 rounded-lg bg-accent/10 border border-accent/20 text-accent font-mono"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                      {project.tags.length > 4 && (
+                        <span className="text-[11px] px-2 py-1 rounded-lg bg-muted/70 text-muted-foreground font-mono">
+                          +{project.tags.length - 4}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* ACTION BUTTONS */}
+                    <div className="pt-4 border-t border-border/60 flex items-center justify-between gap-3">
+                      <button
+                        onClick={() => setSelectedProject(project)}
+                        className="text-xs font-semibold text-accent hover:underline flex items-center gap-1 cursor-pointer"
                       >
-                        {tag}
-                      </span>
-                    ))}
-                    {project.tags.length > 4 && (
-                      <span className="text-xs px-2 py-1 rounded-lg bg-muted text-muted-foreground font-mono">
-                        +{project.tags.length - 4}
-                      </span>
-                    )}
-                  </div>
+                        <span>Read Details</span>
+                        <span>→</span>
+                      </button>
 
-                  {/* ACTION BUTTONS */}
-                  <div className="pt-4 border-t border-border/60 flex items-center justify-between gap-3">
-                    <button
-                      onClick={() => setSelectedProject(project)}
-                      className="text-xs font-semibold text-accent hover:underline flex items-center gap-1"
-                    >
-                      <span>Read Details</span>
-                      <span>→</span>
-                    </button>
-
-                    <MagnetButton strength={0.25}>
-                      <a
-                        href={project.live}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-4 py-2 rounded-xl bg-accent text-accent-foreground text-xs font-bold flex items-center gap-1.5 shadow-md shadow-cyan-500/20 hover:opacity-90 transition-opacity"
-                      >
-                        <span>Live Demo</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    </MagnetButton>
+                      <MagnetButton strength={0.25}>
+                        <a
+                          href={project.live}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-blue-500/20 hover:opacity-95 transition-opacity"
+                        >
+                          <span>Live Demo</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      </MagnetButton>
+                    </div>
                   </div>
-                </div>
-              </SpotlightCard>
+                </SpotlightCard>
+              </TiltedCard>
             </motion.div>
           ))}
         </div>
@@ -308,22 +311,22 @@ export function Projects() {
             />
 
             <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              initial={{ opacity: 0, scale: 0.92, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              exit={{ opacity: 0, scale: 0.92, y: 20 }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-3xl bg-card border border-border p-6 sm:p-8 shadow-2xl space-y-6 z-10 scrollbar-thin"
+              className="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-3xl bg-card/95 backdrop-blur-2xl border border-border/80 p-6 sm:p-8 shadow-2xl space-y-6 z-10 scrollbar-thin"
             >
               {/* CLOSE BUTTON */}
               <button
                 onClick={() => setSelectedProject(null)}
-                className="absolute top-4 right-4 p-2 rounded-full bg-muted border border-border text-muted-foreground hover:text-foreground transition-colors"
+                className="absolute top-4 right-4 z-20 p-2 rounded-full bg-muted/90 border border-border text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
 
               {/* MODAL IMAGE */}
-              <div className="relative w-full h-64 rounded-2xl overflow-hidden border border-border">
+              <div className="relative w-full h-64 rounded-2xl overflow-hidden border border-border/80">
                 <Image
                   src={failedImages[selectedProject.id] ? "/placeholder.jpg" : selectedProject.image}
                   alt={selectedProject.title}
@@ -386,7 +389,7 @@ export function Projects() {
                   href={selectedProject.live}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-6 py-3 rounded-xl bg-accent text-accent-foreground font-bold text-sm flex items-center gap-2 shadow-lg shadow-cyan-500/20 hover:opacity-95 transition-opacity"
+                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-600 text-white font-bold text-sm flex items-center gap-2 shadow-lg shadow-blue-500/25 hover:opacity-95 transition-opacity"
                 >
                   <span>Visit Live Project</span>
                   <ExternalLink className="w-4 h-4" />

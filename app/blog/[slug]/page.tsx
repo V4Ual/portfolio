@@ -13,15 +13,15 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { incrementViewsAction } from "@/app/actions/blog";
 import BlogShareMenu from "@/components/BlogShareMenu";
+import { BlogViewTracker } from "@/components/BlogViewTracker";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ReadingProgressBar } from "@/components/ReadingProgressBar";
 import { ArticleCodeEnhancer } from "@/components/ArticleCodeEnhancer";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import { TableOfContents } from "@/components/TableOfContents";
-import { slugify } from "@/lib/utils";
+import { getBaseUrl, resolveCanonicalUrl, slugify } from "@/lib/utils";
 import type { Metadata } from "next";
 import { cache } from "react";
 
@@ -70,6 +70,18 @@ function wrapTablesInResponsiveWrapper(html: string): string {
 
 export const revalidate = 60;
 
+export async function generateStaticParams() {
+  try {
+    const posts = await prisma.post.findMany({
+      where: { published: true },
+      select: { slug: true },
+    });
+    return posts.map((post) => ({ slug: post.slug }));
+  } catch {
+    return [];
+  }
+}
+
 const getPost = cache(async (slug: string) => {
   return prisma.post.findUnique({
     where: { slug },
@@ -91,22 +103,28 @@ export async function generateMetadata({
 
   if (!post || !post.published) {
     return {
-      title: "Article Not Found | Vishal Sharma",
+      title: "Article Not Found",
     };
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://vishalsharma.dev";
-  const canonicalUrl = post.canonicalUrl || `${baseUrl}/blog/${slug}`;
+  const baseUrl = getBaseUrl();
+  const canonicalUrl = resolveCanonicalUrl(post.canonicalUrl, baseUrl, slug);
   const previewImage = post.ogImage || post.coverImage;
+  const rawTitle = post.metaTitle || post.title;
+  const cleanTitle = rawTitle.replace(/\s*\|\s*Vishal Sharma$/i, "");
 
   return {
-    title: `${post.metaTitle || post.title} | Vishal Sharma`,
+    title: cleanTitle,
     description: post.metaDescription || post.excerpt,
     alternates: {
       canonical: canonicalUrl,
     },
+    robots: {
+      index: true,
+      follow: true,
+    },
     openGraph: {
-      title: post.metaTitle || post.title,
+      title: cleanTitle,
       description: post.metaDescription || post.excerpt,
       url: canonicalUrl,
       type: "article",
@@ -116,7 +134,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: post.metaTitle || post.title,
+      title: cleanTitle,
       description: post.metaDescription || post.excerpt,
       images: previewImage ? [previewImage] : undefined,
     },
@@ -136,9 +154,6 @@ export default async function BlogDetailsPage({
   if (!post || !post.published) {
     notFound();
   }
-
-  // Increment views count in database
-  await incrementViewsAction(slug);
 
   // Fetch up to 2 related articles from the same category or latest published
   const relatedPosts = await prisma.post.findMany({
@@ -162,14 +177,15 @@ export default async function BlogDetailsPage({
     },
   });
 
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://vishalsharma.dev";
-  const currentUrl = `${baseUrl}/blog/${slug}`;
+  const baseUrl = getBaseUrl();
+  const currentUrl = resolveCanonicalUrl(post.canonicalUrl, baseUrl, slug);
 
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
     description: post.excerpt,
+    url: currentUrl,
     datePublished: post.publishedAt?.toISOString(),
     dateModified: post.updatedAt?.toISOString(),
     image: post.coverImage || undefined,
@@ -197,6 +213,7 @@ export default async function BlogDetailsPage({
     <div className="min-h-screen bg-background text-foreground bg-ambient-mesh flex flex-col justify-between relative overflow-x-clip">
       {/* Scroll Reading Progress Bar */}
       <ReadingProgressBar />
+      <BlogViewTracker slug={slug} />
 
       {/* Primary Site Navigation Header */}
       <Navigation />
@@ -251,7 +268,7 @@ export default async function BlogDetailsPage({
             <span className="text-border">&bull;</span>
             <div className="flex items-center gap-1.5 font-mono text-muted-foreground">
               <Eye className="w-3.5 h-3.5 text-accent" />
-              <span>{post.views + 1} reads</span>
+              <span>{post.views} reads</span>
             </div>
           </div>
 

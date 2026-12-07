@@ -1,10 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { motion } from "motion/react";
 import { DecryptedText } from "./reactbits/DecryptedText";
 import { MagnetButton } from "./reactbits/MagnetButton";
-import { ArrowUp, Github, Linkedin, Mail, Heart, Code2 } from "lucide-react";
+import { ArrowUp, Code2 } from "lucide-react";
 
 export function Footer() {
   const [timeString, setTimeString] = useState("");
@@ -31,14 +30,15 @@ export function Footer() {
   };
 
   return (
-    <footer className="border-t border-border/80 bg-card/60 relative overflow-hidden py-16 px-6">
+    <footer className="border-t border-border/70 bg-card/45 backdrop-blur-xl relative overflow-hidden py-16 px-6">
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/40 via-50% to-transparent" />
       <div className="max-w-6xl mx-auto space-y-12">
         {/* TOP ROW */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-8">
           {/* BRAND */}
           <div className="space-y-2 text-center md:text-left">
-            <div className="flex items-center justify-center md:justify-start gap-2">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-accent to-primary flex items-center justify-center text-background font-bold text-sm">
+            <div className="flex items-center justify-center md:justify-start gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-400 via-blue-500 to-purple-500 flex items-center justify-center text-white font-bold text-sm shadow-md shadow-blue-500/20">
                 <Code2 className="w-4 h-4" />
               </div>
               <span className="font-bold text-xl text-foreground tracking-wide">
@@ -47,7 +47,7 @@ export function Footer() {
                   speed={40}
                   maxIterations={8}
                   animateOn="hover"
-                  className="bg-gradient-to-r from-foreground via-cyan-300 to-accent bg-clip-text text-transparent"
+                  className="bg-gradient-to-r from-foreground via-cyan-300 to-purple-400 bg-clip-text text-transparent"
                 />
               </span>
             </div>
@@ -59,7 +59,7 @@ export function Footer() {
           {/* REALTIME CLOCK & BACK TO TOP */}
           <div className="flex items-center gap-6">
             {timeString && (
-              <div className="px-4 py-2 rounded-full bg-background border border-border text-xs font-mono text-muted-foreground flex items-center gap-2">
+              <div className="px-4 py-2 rounded-full bg-background/80 backdrop-blur-md border border-border/80 text-xs font-mono text-muted-foreground flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                 <span>IST {timeString}</span>
               </div>
@@ -69,7 +69,7 @@ export function Footer() {
               <button
                 onClick={scrollToTop}
                 aria-label="Back to Top"
-                className="p-3.5 rounded-full bg-accent text-accent-foreground shadow-lg shadow-cyan-500/25 hover:opacity-90 transition-opacity"
+                className="p-3.5 rounded-full bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-600 text-white shadow-lg shadow-blue-500/25 hover:opacity-95 transition-opacity cursor-pointer"
               >
                 <ArrowUp className="w-5 h-5" />
               </button>
@@ -79,7 +79,7 @@ export function Footer() {
 
         {/* BOTTOM ROW */}
         <div className="pt-8 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <p>© {new Date().getFullYear()} Vishal Sharma. Built with Next.js & React Bits.</p>
+          <p>© {new Date().getFullYear()} Vishal Sharma.</p>
 
           <div className="flex items-center gap-4">
             <a

@@ -9,7 +9,7 @@ import {
   publishPostAction,
   unpublishPostAction,
 } from "@/app/actions/blog";
-import { slugify } from "@/lib/utils";
+import { getBaseUrl, slugify } from "@/lib/utils";
 import TiptapEditor from "./TiptapEditor";
 import { ArticleCodeEnhancer } from "@/components/ArticleCodeEnhancer";
 import { Button } from "@/components/ui/button";
@@ -108,7 +108,7 @@ export default function PostEditor({ initialData }: PostEditorProps) {
   };
 
   const handleCopySlug = async () => {
-    const fullUrl = `https://vishalsharma.dev/blog/${slug || slugify(title)}`;
+    const fullUrl = `${getBaseUrl()}/blog/${slug || slugify(title)}`;
     try {
       await navigator.clipboard.writeText(fullUrl);
       setCopiedSlug(true);
@@ -704,7 +704,7 @@ export default function PostEditor({ initialData }: PostEditorProps) {
                 <div className="w-4 h-4 rounded-full bg-accent/20 flex items-center justify-center text-[9px] font-bold text-accent">
                   VS
                 </div>
-                <span className="truncate">vishalsharma.dev &rsaquo; blog &rsaquo; {displaySeoSlug}</span>
+                <span className="truncate">www.vishalsharma.dev &rsaquo; blog &rsaquo; {displaySeoSlug}</span>
               </div>
               <h4 className="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer line-clamp-1 leading-snug">
                 {displaySeoTitle}
@@ -749,7 +749,7 @@ export default function PostEditor({ initialData }: PostEditorProps) {
                 </Label>
                 <Input
                   id="canonicalUrl"
-                  placeholder="https://vishalsharma.dev/blog/..."
+                  placeholder={`${getBaseUrl()}/blog/...`}
                   value={canonicalUrl}
                   onChange={(e) => setCanonicalUrl(e.target.value)}
                   className="text-xs rounded-xl"

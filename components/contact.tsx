@@ -4,34 +4,15 @@ import React, { useState } from "react";
 import { motion } from "motion/react";
 import { SpotlightCard } from "./reactbits/SpotlightCard";
 import { DecryptedText } from "./reactbits/DecryptedText";
-import { MagnetButton } from "./reactbits/MagnetButton";
-import { StarBorder } from "./reactbits/StarBorder";
-import { Mail, Linkedin, Github, Copy, Check, Send, Sparkles, MessageSquare } from "lucide-react";
+import { Mail, Linkedin, Github, Copy, Check } from "lucide-react";
 
 export function Contact() {
-  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
-  const [submitted, setSubmitted] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText("visrma53@gmail.com");
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2500);
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) return;
-    setSubmitted(true);
-    setTimeout(() => {
-      setFormData({ name: "", email: "", message: "" });
-      setSubmitted(false);
-    }, 3000);
   };
 
   const contactCards = [
@@ -69,7 +50,7 @@ export function Contact() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <span className="text-accent text-sm font-semibold tracking-widest uppercase">
+            <span className="text-accent text-xs font-bold tracking-widest uppercase">
               // Available for Hire & Collaboration
             </span>
           </motion.div>
@@ -79,7 +60,7 @@ export function Contact() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="text-4xl sm:text-5xl font-extrabold tracking-tight"
+            className="text-3xl sm:text-5xl font-extrabold tracking-tight"
           >
             Hire{" "}
             <DecryptedText
@@ -87,7 +68,7 @@ export function Contact() {
               speed={40}
               maxIterations={10}
               animateOn="view"
-              className="bg-gradient-to-r from-accent via-cyan-300 to-primary bg-clip-text text-transparent"
+              className="bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent"
             />
           </motion.h2>
 
@@ -96,7 +77,7 @@ export function Contact() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            className="text-muted-foreground text-lg"
+            className="text-muted-foreground text-base sm:text-lg"
           >
             Looking for an experienced PERN Full-Stack Developer or backend engineer for your next project? Based in India, open to remote and high-impact roles worldwide.
           </motion.p>
@@ -114,9 +95,10 @@ export function Contact() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: idx * 0.1 }}
               >
-                <SpotlightCard className="p-6 h-full flex flex-col justify-between text-center space-y-4 border border-border/80 bg-card/60 group hover:border-accent/60 transition-all">
+                <SpotlightCard className="p-6 h-full flex flex-col justify-between text-center space-y-4 border border-border/80 bg-card/55 backdrop-blur-xl group hover:border-accent/60 transition-all relative overflow-hidden">
+                  <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                   <div className="flex flex-col items-center gap-3">
-                    <div className="p-3.5 rounded-2xl bg-accent/10 border border-accent/30 text-accent group-hover:scale-110 transition-transform">
+                    <div className="p-3.5 rounded-2xl bg-gradient-to-br from-cyan-500/15 to-purple-500/15 border border-accent/30 text-accent group-hover:scale-110 transition-transform">
                       <Icon className="w-6 h-6" />
                     </div>
                     <div>
@@ -130,13 +112,14 @@ export function Contact() {
                   </div>
 
                   {card.onClick ? (
-                    <button
-                      onClick={card.onClick}
-                      className="text-xs font-semibold text-muted-foreground group-hover:text-accent hover:underline flex items-center justify-center gap-1.5 transition-colors"
-                    >
-                      {copiedEmail ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{card.actionLabel}</span>
-                    </button>
+                    ""
+                    // <button
+                    //   onClick={card.onClick}
+                    //   className="text-xs font-semibold text-muted-foreground group-hover:text-accent hover:underline flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    // >
+                    //   {copiedEmail ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    //   <span>{card.actionLabel}</span>
+                    // </button>
                   ) : (
                     <a
                       href={card.link}
@@ -152,10 +135,7 @@ export function Contact() {
             );
           })}
         </div>
-
-        {/* INTERACTIVE FORM */}
-
       </div>
-    </section>
+    </section >
   );
 }

@@ -6,6 +6,7 @@ import { Analytics } from "@vercel/analytics/next"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
 import { PageProgressBar } from "@/components/PageProgressBar"
+import { getBaseUrl } from "@/lib/utils"
 import "./globals.css"
 
 const _geist = Geist({ subsets: ["latin"] })
@@ -17,8 +18,10 @@ export const viewport = {
   maximumScale: 5,
 }
 
+const baseUrl = getBaseUrl()
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || "https://vishalsharma.dev"),
+  metadataBase: new URL(baseUrl),
   title: {
     default: "Vishal Sharma | PERN Full-Stack Developer & Software Engineer",
     template: "%s | Vishal Sharma",
@@ -36,12 +39,9 @@ export const metadata: Metadata = {
     "PostgreSQL Expert",
     "Web Application Architecture",
   ],
-  authors: [{ name: "Vishal Sharma", url: "https://vishalsharma.dev" }],
+  authors: [{ name: "Vishal Sharma", url: baseUrl }],
   creator: "Vishal Sharma",
   publisher: "Vishal Sharma",
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -89,7 +89,9 @@ export const metadata: Metadata = {
     apple: "/logo.png",
   },
   verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "google-site-verification-token",
+    google:
+      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
+      "-VuMUnznkjDbco3yRl4Gpwrfa1VOucXNyBhNaqXHdtA",
   },
 }
 
@@ -103,12 +105,12 @@ export default function RootLayout({
     "@graph": [
       {
         "@type": "Person",
-        "@id": "https://vishalsharma.dev/#person",
+        "@id": `${baseUrl}/#person`,
         "name": "Vishal Sharma",
         "jobTitle": "Full-Stack Developer",
         "description": "PERN stack developer specializing in PostgreSQL, Express.js, React, Node.js, and Next.js scalable web applications.",
-        "url": "https://vishalsharma.dev",
-        "image": "https://vishalsharma.dev/photo.png",
+        "url": baseUrl,
+        "image": `${baseUrl}/photo.png`,
         "sameAs": [
           "https://github.com/V4Ual",
           "https://www.linkedin.com/in/vishal-sharma-6639a322a/"
@@ -127,11 +129,11 @@ export default function RootLayout({
       },
       {
         "@type": "WebSite",
-        "@id": "https://vishalsharma.dev/#website",
-        "url": "https://vishalsharma.dev",
+        "@id": `${baseUrl}/#website`,
+        "url": baseUrl,
         "name": "Vishal Sharma - PERN Full-Stack Developer Portfolio",
         "publisher": {
-          "@id": "https://vishalsharma.dev/#person"
+          "@id": `${baseUrl}/#person`
         }
       }
     ]
@@ -147,7 +149,6 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <meta name="google-site-verification" content="-VuMUnznkjDbco3yRl4Gpwrfa1VOucXNyBhNaqXHdtA" />
       </head>
       <body className="font-sans antialiased">
         <ThemeProvider
