@@ -2,7 +2,6 @@ import type { MetadataRoute } from 'next';
 import { prisma } from '@/lib/prisma';
 import { getBaseUrl } from '@/lib/utils';
 
-export const revalidate = 3600; // Revalidate dynamic blog sitemap every hour
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getBaseUrl();

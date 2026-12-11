@@ -14,7 +14,7 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-export const DEFAULT_SITE_URL = "https://www.vishalsharma.dev";
+export const DEFAULT_SITE_URL = "https://vishalsharma.dev";
 
 /**
  * Returns the normalized public base URL without a trailing slash.

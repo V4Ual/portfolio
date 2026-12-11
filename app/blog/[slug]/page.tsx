@@ -68,7 +68,6 @@ function wrapTablesInResponsiveWrapper(html: string): string {
   });
 }
 
-export const revalidate = 60;
 
 export async function generateStaticParams() {
   try {

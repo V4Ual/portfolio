@@ -16,7 +16,6 @@ import {
 import { Button } from "@/components/ui/button";
 import PostRowActions from "@/components/admin/PostRowActions";
 
-export const revalidate = 0; // Dynamic admin data
 
 export default async function AdminPostsPage({
   searchParams,
@@ -198,31 +197,28 @@ export default async function AdminPostsPage({
           {/* Status Chips */}
           <Link
             href="/admin/posts"
-            className={`px-3 py-1.5 rounded-lg border font-semibold transition-all ${
-              !status
+            className={`px-3 py-1.5 rounded-lg border font-semibold transition-all ${!status
                 ? "bg-accent text-accent-foreground border-accent shadow-xs"
                 : "border-border/80 text-muted-foreground hover:bg-muted hover:text-foreground"
-            }`}
+              }`}
           >
             All ({totalPostsCount})
           </Link>
           <Link
             href="/admin/posts?status=published"
-            className={`px-3 py-1.5 rounded-lg border font-semibold transition-all ${
-              status === "published"
+            className={`px-3 py-1.5 rounded-lg border font-semibold transition-all ${status === "published"
                 ? "bg-emerald-500/15 border-emerald-500 text-emerald-600 dark:text-emerald-400"
                 : "border-border/80 text-muted-foreground hover:bg-muted hover:text-foreground"
-            }`}
+              }`}
           >
             Published ({publishedCount})
           </Link>
           <Link
             href="/admin/posts?status=draft"
-            className={`px-3 py-1.5 rounded-lg border font-semibold transition-all ${
-              status === "draft"
+            className={`px-3 py-1.5 rounded-lg border font-semibold transition-all ${status === "draft"
                 ? "bg-amber-500/15 border-amber-500 text-amber-600 dark:text-amber-400"
                 : "border-border/80 text-muted-foreground hover:bg-muted hover:text-foreground"
-            }`}
+              }`}
           >
             Drafts ({draftCount})
           </Link>
@@ -241,8 +237,8 @@ export default async function AdminPostsPage({
               {sort === "oldest"
                 ? "Oldest"
                 : sort === "views"
-                ? "Most Views"
-                : "Newest First"}
+                  ? "Most Views"
+                  : "Newest First"}
             </Link>
           </div>
         </div>

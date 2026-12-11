@@ -1,8 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  cacheComponents: true,
+  partialPrefetching: true,
+  reactCompiler: true,
   typescript: {
     ignoreBuildErrors: true,
   },
+
   images: {
     formats: ['image/avif', 'image/webp'],
     remotePatterns: [

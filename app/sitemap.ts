@@ -1,10 +1,12 @@
 import { MetadataRoute } from 'next';
 import { prisma } from '@/lib/prisma';
 import { getBaseUrl } from '@/lib/utils';
+import { cacheLife } from 'next/cache';
 
-export const revalidate = 3600; // Revalidate dynamic sitemap at most every hour
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  "use cache";
+  cacheLife("max");
   const baseUrl = getBaseUrl();
 
   // Base static routes
@@ -44,6 +46,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
       ...(post.coverImage ? { images: [post.coverImage] } : {}),
     }));
+
+    console.log(dynamicBlogRoutes)
 
     return [...staticRoutes, ...dynamicBlogRoutes];
   } catch (error) {
