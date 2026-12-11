@@ -25,34 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  try {
-    const posts = await prisma.post.findMany({
-      where: { published: true },
-      select: {
-        slug: true,
-        coverImage: true,
-        updatedAt: true,
-        publishedAt: true,
-      },
-      orderBy: {
-        publishedAt: 'desc',
-      },
-    });
+  return staticRoutes
 
-    const dynamicBlogRoutes: MetadataRoute.Sitemap = posts.map((post) => ({
-      url: `${baseUrl}/blog/${post.slug}`,
-      lastModified: post.updatedAt || post.publishedAt || new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.7,
-      ...(post.coverImage ? { images: [post.coverImage] } : {}),
-    }));
-
-    console.log(dynamicBlogRoutes)
-
-    return [...staticRoutes, ...dynamicBlogRoutes];
-  } catch (error) {
-    console.error('Error generating dynamic sitemap from Prisma:', error);
-    return staticRoutes;
-  }
 }
 
