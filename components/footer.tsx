@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { DecryptedText } from "./reactbits/DecryptedText";
-import { MagnetButton } from "./reactbits/MagnetButton";
-import { ArrowUp, Code2 } from "lucide-react";
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowUp, Github, Linkedin, Mail, FileText, MapPin } from "lucide-react";
 
 export function Footer() {
   const [timeString, setTimeString] = useState("");
@@ -30,89 +30,134 @@ export function Footer() {
   };
 
   return (
-    <footer className="border-t border-border/70 bg-card/45 backdrop-blur-xl relative overflow-hidden py-16 px-6">
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/40 via-50% to-transparent" />
-      <div className="max-w-6xl mx-auto space-y-12">
-        {/* TOP ROW */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-          {/* BRAND */}
-          <div className="space-y-2 text-center md:text-left">
-            <div className="flex items-center justify-center md:justify-start gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-400 via-blue-500 to-purple-500 flex items-center justify-center text-white font-bold text-sm shadow-md shadow-blue-500/20">
-                <Code2 className="w-4 h-4" />
-              </div>
-              <span className="font-bold text-xl text-foreground tracking-wide">
-                <DecryptedText
-                  text="Vishal Sharma"
-                  speed={40}
-                  maxIterations={8}
-                  animateOn="hover"
-                  className="bg-gradient-to-r from-foreground via-cyan-300 to-purple-400 bg-clip-text text-transparent"
+    <footer className="border-t border-border bg-card/30 relative overflow-hidden pt-16 pb-24 lg:pb-28 px-6">
+      <div className="max-w-7xl mx-auto space-y-12">
+        {/* TOP 3-COLUMN STUDIO DIRECTORY */}
+        <div className="grid md:grid-cols-12 gap-10 items-start">
+          <div className="md:col-span-5 space-y-4">
+            <div className="flex items-center gap-2.5">
+              <span className="relative w-9 h-9 rounded-lg overflow-hidden border border-border/80 bg-card shrink-0 shadow-xs">
+                <Image
+                  src="/logo.png"
+                  alt="Vishal Sharma Logo"
+                  width={36}
+                  height={36}
+                  className="w-full h-full object-cover"
                 />
               </span>
+              <span className="font-bold text-lg tracking-tight text-foreground">
+                Vishal Sharma
+              </span>
             </div>
-            <p className="text-muted-foreground text-sm max-w-sm">
-              PERN Stack Developer & Full-Stack Systems Engineer based in India.
+            <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
+              Full-Stack Software Engineer building production PERN &amp; Next.js applications, scalable APIs, and relational database architectures.
             </p>
+            <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-primary" />
+                Surat, India
+              </span>
+              {timeString && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-muted border border-border">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  IST {timeString}
+                </span>
+              )}
+            </div>
           </div>
 
-          {/* REALTIME CLOCK & BACK TO TOP */}
-          <div className="flex items-center gap-6">
-            {timeString && (
-              <div className="px-4 py-2 rounded-full bg-background/80 backdrop-blur-md border border-border/80 text-xs font-mono text-muted-foreground flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>IST {timeString}</span>
-              </div>
-            )}
+          <div className="md:col-span-3 space-y-3">
+            <h3 className="text-xs font-mono uppercase tracking-widest text-muted-foreground font-semibold">
+              Navigation
+            </h3>
+            <ul className="space-y-2 text-sm">
+              <li>
+                <Link href="/#about" className="text-foreground/80 hover:text-primary transition-colors">
+                  About
+                </Link>
+              </li>
+              <li>
+                <Link href="/#projects" className="text-foreground/80 hover:text-primary transition-colors">
+                  Projects
+                </Link>
+              </li>
+              <li>
+                <Link href="/#skills" className="text-foreground/80 hover:text-primary transition-colors">
+                  Tech Stack
+                </Link>
+              </li>
+              <li>
+                <Link href="/#experience" className="text-foreground/80 hover:text-primary transition-colors">
+                  Experience
+                </Link>
+              </li>
+              <li>
+                <Link href="/blog" className="text-foreground/80 hover:text-primary transition-colors">
+                  Technical Blog
+                </Link>
+              </li>
+            </ul>
+          </div>
 
-            <MagnetButton strength={0.4}>
-              <button
-                onClick={scrollToTop}
-                aria-label="Back to Top"
-                className="p-3.5 rounded-full bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-600 text-white shadow-lg shadow-blue-500/25 hover:opacity-95 transition-opacity cursor-pointer"
+          <div className="md:col-span-4 space-y-3">
+            <h3 className="text-xs font-mono uppercase tracking-widest text-muted-foreground font-semibold">
+              Connect
+            </h3>
+            <div className="grid grid-cols-2 gap-2.5">
+              <a
+                href="https://github.com/V4Ual"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-background/70 hover:border-primary/60 text-xs font-medium text-foreground transition-colors"
               >
-                <ArrowUp className="w-5 h-5" />
-              </button>
-            </MagnetButton>
+                <Github className="w-3.5 h-3.5 text-primary" />
+                <span>GitHub</span>
+              </a>
+              <a
+                href="https://www.linkedin.com/in/vishal-sharma-6639a322a/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-background/70 hover:border-primary/60 text-xs font-medium text-foreground transition-colors"
+              >
+                <Linkedin className="w-3.5 h-3.5 text-primary" />
+                <span>LinkedIn</span>
+              </a>
+              <a
+                href="mailto:visrma53@gmail.com"
+                className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-background/70 hover:border-primary/60 text-xs font-medium text-foreground transition-colors"
+              >
+                <Mail className="w-3.5 h-3.5 text-primary" />
+                <span>Email</span>
+              </a>
+              <a
+                href="/Vishal_Sharma_MERN.pdf?v=3"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-background/70 hover:border-primary/60 text-xs font-medium text-foreground transition-colors"
+              >
+                <FileText className="w-3.5 h-3.5 text-primary" />
+                <span>Resume</span>
+              </a>
+            </div>
           </div>
         </div>
 
-        {/* BOTTOM ROW */}
-        <div className="pt-8 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <p>© {new Date().getFullYear()} Vishal Sharma.</p>
+        {/* ARCHITECTURAL WORDMARK */}
+        <div className="border-t border-border/60 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-2xl sm:text-4xl font-black tracking-tighter text-foreground/15 select-none">
+            VISHAL SHARMA
+          </p>
 
-          <div className="flex items-center gap-4">
-            <a
-              href="/blog"
-              className="hover:text-accent transition-colors"
+          <div className="flex items-center gap-4 text-xs text-muted-foreground">
+            <span>© {new Date().getFullYear()} Vishal Sharma</span>
+            <button
+              type="button"
+              onClick={scrollToTop}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-background hover:border-primary/60 text-foreground transition-colors cursor-pointer"
             >
-              Blog
-            </a>
-            <span>•</span>
-            <a
-              href="https://github.com/V4Ual"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-accent transition-colors"
-            >
-              GitHub
-            </a>
-            <span>•</span>
-            <a
-              href="https://www.linkedin.com/in/vishal-sharma-6639a322a/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-accent transition-colors"
-            >
-              LinkedIn
-            </a>
-            <span>•</span>
-            <a
-              href="mailto:visrma53@gmail.com"
-              className="hover:text-accent transition-colors"
-            >
-              visrma53@gmail.com
-            </a>
+              <ArrowUp className="w-3.5 h-3.5 text-primary" />
+              <span>Top</span>
+            </button>
           </div>
         </div>
       </div>

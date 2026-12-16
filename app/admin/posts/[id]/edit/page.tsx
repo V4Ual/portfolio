@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import PostEditor from "@/components/admin/PostEditor";
@@ -6,7 +7,7 @@ export const metadata = {
   title: "Edit Article | Blog CMS",
 };
 
-export default async function EditPostPage({
+async function EditPostContent({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -44,4 +45,26 @@ export default async function EditPostPage({
   };
 
   return <PostEditor initialData={initialData} />;
+}
+
+function EditPostFallback() {
+  return (
+    <div className="space-y-6 animate-pulse max-w-5xl mx-auto py-6">
+      <div className="h-8 w-48 rounded-lg bg-muted" />
+      <div className="h-12 w-full rounded-xl bg-muted" />
+      <div className="h-96 w-full rounded-2xl bg-muted" />
+    </div>
+  );
+}
+
+export default function EditPostPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense fallback={<EditPostFallback />}>
+      <EditPostContent params={params} />
+    </Suspense>
+  );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Link2,
   Check,
@@ -19,6 +19,11 @@ interface BlogShareMenuProps {
 
 export default function BlogShareMenu({ title, url, className = "" }: BlogShareMenuProps) {
   const [copied, setCopied] = useState(false);
+  const [canNativeShare, setCanNativeShare] = useState(false);
+
+  useEffect(() => {
+    setCanNativeShare(typeof navigator !== "undefined" && "share" in navigator);
+  }, []);
 
   // Copy Link with toast and inline visual confirmation
   const handleCopyLink = async () => {
@@ -70,7 +75,7 @@ export default function BlogShareMenu({ title, url, className = "" }: BlogShareM
             : "bg-card/80 border-border/80 text-foreground/80 hover:text-accent hover:border-accent/60 hover:bg-accent/5 shadow-xs"
         }`}
         title="Copy article link"
-        aria-label="Copy article link"
+        aria-label={copied ? "Copied!" : "Copy Link"}
       >
         {copied ? (
           <Check className="w-3.5 h-3.5 text-emerald-500 animate-in zoom-in" />
@@ -119,7 +124,7 @@ export default function BlogShareMenu({ title, url, className = "" }: BlogShareM
       </a>
 
       {/* Mobile Device Native Share Button */}
-      {typeof navigator !== "undefined" && "share" in navigator && (
+      {canNativeShare && (
         <button
           type="button"
           onClick={handleNativeShare}

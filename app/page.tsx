@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { Navigation } from "@/components/navigation";
 import { Hero } from "@/components/hero";
 import { About } from "@/components/about";
-import { Skills } from "@/components/skills";
 import { Projects } from "@/components/projects";
+import { Skills } from "@/components/skills";
 import { Experience } from "@/components/experience";
 import { Blog } from "@/components/blog";
 import { Contact } from "@/components/contact";
 import { Footer } from "@/components/footer";
-import { DynamicParticleField3D } from "@/components/three/DynamicBackground";
+import { GridPattern } from "@/components/ui/grid-pattern";
 
 export const metadata: Metadata = {
   alternates: {
@@ -19,12 +19,18 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <main className="relative min-h-screen bg-background text-foreground overflow-x-hidden bg-ambient-mesh">
-      <DynamicParticleField3D />
+      <GridPattern
+        width={48}
+        height={48}
+        x={-1}
+        y={-1}
+        className="fixed inset-0 -z-10 h-full w-full stroke-border/40 [mask-image:radial-gradient(900px_circle_at_50%_15%,white,transparent)]"
+      />
       <Navigation />
       <Hero />
       <About />
-      <Skills />
       <Projects />
+      <Skills />
       <Experience />
       <Blog />
       <Contact />

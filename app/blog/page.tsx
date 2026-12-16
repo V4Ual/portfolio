@@ -35,6 +35,21 @@ export async function generateMetadata({
       description:
         "Explore in-depth technical articles on Next.js, TypeScript, PostgreSQL, and full-stack web development by Vishal Sharma.",
       url: canonical,
+      images: [
+        {
+          url: "/photo.png",
+          width: 800,
+          height: 1000,
+          alt: "Vishal Sharma - Engineering Articles & Insights",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Engineering Articles & Insights | Vishal Sharma",
+      description:
+        "Explore in-depth technical articles on Next.js, TypeScript, PostgreSQL, and full-stack web development by Vishal Sharma.",
+      images: ["/photo.png"],
     },
   };
 }

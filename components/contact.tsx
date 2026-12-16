@@ -1,141 +1,304 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "motion/react";
-import { SpotlightCard } from "./reactbits/SpotlightCard";
-import { DecryptedText } from "./reactbits/DecryptedText";
-import { Mail, Linkedin, Github, Copy, Check } from "lucide-react";
+import { toast } from "sonner";
+import { BorderBeam } from "@/components/ui/border-beam";
+import { ShimmerButton } from "@/components/ui/shimmer-button";
+import { DotPattern } from "@/components/ui/dot-pattern";
+import { Meteors } from "@/components/ui/meteors";
+import { BlurFade } from "@/components/ui/blur-fade";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Mail,
+  Linkedin,
+  Github,
+  Copy,
+  Check,
+  ArrowUpRight,
+  Send,
+  MapPin,
+} from "lucide-react";
 
 export function Contact() {
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [name, setName] = useState("");
+  const [senderEmail, setSenderEmail] = useState("");
+  const [inquiryType, setInquiryType] = useState("Full-Time Role");
+  const [message, setMessage] = useState("");
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText("visrma53@gmail.com");
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2500);
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText("visrma53@gmail.com");
+      setCopiedEmail(true);
+      toast.success("Email copied to clipboard!");
+      setTimeout(() => setCopiedEmail(false), 2500);
+    } catch {
+      toast.error("Failed to copy email");
+    }
   };
 
-  const contactCards = [
-    {
-      title: "Email Address",
-      value: "visrma53@gmail.com",
-      actionLabel: copiedEmail ? "Copied to Clipboard! ✓" : "Click to Copy Email",
-      icon: Mail,
-      onClick: handleCopyEmail,
-      link: "mailto:visrma53@gmail.com",
-    },
-    {
-      title: "LinkedIn Profile",
-      value: "vishal-sharma",
-      actionLabel: "Connect on LinkedIn ↗",
-      icon: Linkedin,
-      link: "https://www.linkedin.com/in/vishal-sharma-6639a322a/",
-    },
-    {
-      title: "GitHub Repository",
-      value: "V4Ual",
-      actionLabel: "View Repositories ↗",
-      icon: Github,
-      link: "https://github.com/V4Ual",
-    },
-  ];
+  const handleComposeMail = (e: React.FormEvent) => {
+    e.preventDefault();
+    const subject = encodeURIComponent(
+      `[${inquiryType}] Inquiry${name ? ` from ${name}` : ""}`
+    );
+    const body = encodeURIComponent(
+      `${message || "Hi Vishal, I'd love to discuss an opportunity with you."}\n\n---\nFrom: ${name || "Visitor"}${senderEmail ? ` (${senderEmail})` : ""}`
+    );
+    window.location.href = `mailto:visrma53@gmail.com?subject=${subject}&body=${body}`;
+    toast.success("Opening your email client...");
+  };
+
+  const handleCopyDraft = async () => {
+    const draft = `To: visrma53@gmail.com\nSubject: [${inquiryType}] Inquiry${name ? ` from ${name}` : ""}\n\n${message || "Hi Vishal, I'd love to discuss an opportunity with you."}${senderEmail ? `\n\nReply to: ${senderEmail}` : ""}`;
+    try {
+      await navigator.clipboard.writeText(draft);
+      toast.success("Inquiry draft copied to clipboard!");
+    } catch {
+      toast.error("Failed to copy inquiry draft");
+    }
+  };
 
   return (
-    <section id="contact" className="py-24 px-6 relative overflow-hidden">
-      <div className="max-w-4xl mx-auto space-y-16">
-        {/* HEADING */}
-        <div className="text-center max-w-2xl mx-auto space-y-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <span className="text-accent text-xs font-bold tracking-widest uppercase">
-              // Available for Hire & Collaboration
-            </span>
-          </motion.div>
-
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="text-3xl sm:text-5xl font-extrabold tracking-tight"
-          >
-            Hire{" "}
-            <DecryptedText
-              text="Vishal Sharma"
-              speed={40}
-              maxIterations={10}
-              animateOn="view"
-              className="bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent"
+    <section id="contact" className="py-24 px-4 sm:px-6 max-w-7xl mx-auto relative overflow-hidden">
+      <div className="grid lg:grid-cols-12 gap-8 items-stretch">
+        {/* LEFT COLUMN: STUDIO CONTACT INFO */}
+        <BlurFade inView delay={0.08} className="lg:col-span-5 flex">
+          <div className="relative w-full overflow-hidden rounded-3xl border border-border bg-card/80 backdrop-blur-xl p-7 sm:p-9 flex flex-col justify-between gap-8">
+            <DotPattern
+              width={20}
+              height={20}
+              cr={1}
+              className="text-primary/20 [mask-image:radial-gradient(360px_circle_at_top_right,white,transparent)]"
             />
-          </motion.h2>
+            <Meteors number={8} className="bg-emerald-400/60" />
 
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-            className="text-muted-foreground text-base sm:text-lg"
-          >
-            Looking for an experienced PERN Full-Stack Developer or backend engineer for your next project? Based in India, open to remote and high-impact roles worldwide.
-          </motion.p>
-        </div>
+            <div className="relative z-10 space-y-4">
+              <span className="text-xs font-mono uppercase tracking-widest text-primary font-semibold">
+                06 / Get In Touch
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+                Let&apos;s build something dependable.
+              </h2>
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                Open to full-time PERN / Next.js engineering roles, backend architecture consulting, and high-impact product builds worldwide.
+              </p>
 
-        {/* QUICK CONTACT CARDS */}
-        <div className="grid sm:grid-cols-3 gap-6">
-          {contactCards.map((card, idx) => {
-            const Icon = card.icon;
-            return (
-              <motion.div
-                key={card.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: idx * 0.1 }}
-              >
-                <SpotlightCard className="p-6 h-full flex flex-col justify-between text-center space-y-4 border border-border/80 bg-card/55 backdrop-blur-xl group hover:border-accent/60 transition-all relative overflow-hidden">
-                  <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <div className="flex flex-col items-center gap-3">
-                    <div className="p-3.5 rounded-2xl bg-gradient-to-br from-cyan-500/15 to-purple-500/15 border border-accent/30 text-accent group-hover:scale-110 transition-transform">
-                      <Icon className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-foreground text-base">
-                        {card.title}
-                      </h3>
-                      <p className="text-accent text-sm font-mono mt-0.5">
-                        {card.value}
-                      </p>
-                    </div>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <Badge
+                  variant="outline"
+                  className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono text-xs"
+                >
+                  Available for Hire
+                </Badge>
+                <Badge variant="secondary" className="font-mono text-xs">
+                  <MapPin className="w-3 h-3 mr-1" />
+                  Surat, India (IST)
+                </Badge>
+              </div>
+            </div>
+
+            <div className="relative z-10 space-y-3">
+              {/* DIRECT EMAIL BOX */}
+              <div className="rounded-2xl border border-border bg-background/85 p-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="p-2.5 rounded-xl bg-primary/10 text-primary shrink-0">
+                    <Mail className="w-4 h-4" />
                   </div>
-
-                  {card.onClick ? (
-                    ""
-                    // <button
-                    //   onClick={card.onClick}
-                    //   className="text-xs font-semibold text-muted-foreground group-hover:text-accent hover:underline flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                    // >
-                    //   {copiedEmail ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    //   <span>{card.actionLabel}</span>
-                    // </button>
-                  ) : (
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-mono text-muted-foreground uppercase">
+                      Direct Email
+                    </p>
                     <a
-                      href={card.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs font-semibold text-muted-foreground group-hover:text-accent hover:underline transition-colors"
+                      href="mailto:visrma53@gmail.com"
+                      className="text-sm font-mono font-semibold text-foreground hover:text-primary transition-colors truncate block"
                     >
-                      {card.actionLabel}
+                      visrma53@gmail.com
                     </a>
+                  </div>
+                </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCopyEmail}
+                  className="rounded-lg shrink-0 cursor-pointer"
+                >
+                  {copiedEmail ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-500" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Copy</span>
+                    </>
                   )}
-                </SpotlightCard>
-              </motion.div>
-            );
-          })}
-        </div>
+                </Button>
+              </div>
+
+              {/* SOCIAL LINKS */}
+              <div className="grid grid-cols-2 gap-3">
+                <a
+                  href="https://www.linkedin.com/in/vishal-sharma-6639a322a/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-2xl border border-border bg-background/85 p-4 flex items-center justify-between hover:border-primary/60 transition-colors group"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Linkedin className="w-4 h-4 text-primary" />
+                    <span className="text-sm font-semibold text-foreground">LinkedIn</span>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                </a>
+
+                <a
+                  href="https://github.com/V4Ual"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-2xl border border-border bg-background/85 p-4 flex items-center justify-between hover:border-primary/60 transition-colors group"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Github className="w-4 h-4 text-primary" />
+                    <span className="text-sm font-semibold text-foreground">GitHub</span>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </BlurFade>
+
+        {/* RIGHT COLUMN: INTERACTIVE INQUIRY COMPOSER */}
+        <BlurFade inView delay={0.14} className="lg:col-span-7 flex">
+          <form
+            onSubmit={handleComposeMail}
+            className="relative w-full overflow-hidden rounded-3xl border border-border bg-card/80 backdrop-blur-xl p-7 sm:p-9 flex flex-col justify-between gap-6 shadow-xl"
+          >
+            <BorderBeam
+              size={220}
+              duration={10}
+              borderWidth={1.3}
+              colorFrom="#10b981"
+              colorTo="#f59e0b"
+            />
+
+            <div className="space-y-1">
+              <h3 className="text-xl sm:text-2xl font-bold text-foreground">
+                Quick Inquiry Composer
+              </h3>
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                Draft a message to launch directly in your mail app or copy to clipboard.
+              </p>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="contact-name" className="text-xs font-mono uppercase text-muted-foreground">
+                  Your Name
+                </Label>
+                <Input
+                  id="contact-name"
+                  placeholder="Alex Rivera"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="bg-background/80 border-border h-10"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="contact-email" className="text-xs font-mono uppercase text-muted-foreground">
+                  Your Email
+                </Label>
+                <Input
+                  id="contact-email"
+                  type="email"
+                  placeholder="alex@company.com"
+                  value={senderEmail}
+                  onChange={(e) => setSenderEmail(e.target.value)}
+                  className="bg-background/80 border-border h-10"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label
+                htmlFor="contact-inquiry-type"
+                className="text-xs font-mono uppercase text-muted-foreground"
+              >
+                Inquiry Type
+              </Label>
+              <Select value={inquiryType} onValueChange={setInquiryType}>
+                <SelectTrigger
+                  id="contact-inquiry-type"
+                  aria-label="Inquiry Type"
+                  className="w-full bg-background/80 border-border h-10 cursor-pointer"
+                >
+                  <SelectValue placeholder="Select inquiry type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Full-Time Role">Full-Time Engineering Role</SelectItem>
+                  <SelectItem value="Contract / Freelance">Contract / Freelance Project</SelectItem>
+                  <SelectItem value="Backend / Postgres Architecture">Backend &amp; PostgreSQL Architecture</SelectItem>
+                  <SelectItem value="General Collaboration">General Collaboration</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="contact-message" className="text-xs font-mono uppercase text-muted-foreground">
+                Project or Role Details
+              </Label>
+              <Textarea
+                id="contact-message"
+                rows={4}
+                placeholder="Tell me about your stack, timeline, or engineering role..."
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                className="bg-background/80 border-border resize-none"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleCopyDraft}
+                className="rounded-xl cursor-pointer"
+              >
+                <Copy className="w-4 h-4" />
+                <span>Copy Draft</span>
+              </Button>
+
+              <ShimmerButton
+                type="submit"
+                shimmerColor="#6ee7b7"
+                borderRadius="12px"
+                background="linear-gradient(135deg, #059669, #0d9488)"
+                className="px-6 py-3 text-sm font-bold shadow-lg shadow-emerald-500/20"
+              >
+                <span className="flex items-center gap-2">
+                  <Send className="w-4 h-4" />
+                  <span>Open in Email Client</span>
+                </span>
+              </ShimmerButton>
+            </div>
+          </form>
+        </BlurFade>
       </div>
-    </section >
+    </section>
   );
 }

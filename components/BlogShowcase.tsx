@@ -450,7 +450,7 @@ export function BlogShowcase({ posts, categories, initialFilters }: BlogShowcase
                 key={num}
                 type="button"
                 onClick={() => handlePerPageChange(num)}
-                className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                className={`min-w-7 min-h-7 px-2 py-1 rounded text-[11px] font-bold cursor-pointer ${
                   postsPerPage === num
                     ? "bg-accent text-accent-foreground"
                     : "text-muted-foreground"
@@ -523,9 +523,9 @@ export function BlogShowcase({ posts, categories, initialFilters }: BlogShowcase
                   </div>
 
                   {/* Title */}
-                  <h3 className="font-bold text-foreground text-base sm:text-lg leading-snug group-hover:text-accent transition-colors line-clamp-2">
+                  <h2 className="font-bold text-foreground text-base sm:text-lg leading-snug group-hover:text-accent transition-colors line-clamp-2">
                     {post.title}
-                  </h3>
+                  </h2>
 
                   {/* Excerpt */}
                   <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
@@ -559,7 +559,7 @@ export function BlogShowcase({ posts, categories, initialFilters }: BlogShowcase
           <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mx-auto text-muted-foreground">
             <Search className="w-5 h-5" />
           </div>
-          <h4 className="font-bold text-foreground text-base">No articles found</h4>
+          <h2 className="font-bold text-foreground text-base">No articles found</h2>
           <p className="text-xs text-muted-foreground max-w-sm mx-auto">
             We couldn&apos;t find any articles matching your search or filters. Try adjusting your search query or reset your filters.
           </p>

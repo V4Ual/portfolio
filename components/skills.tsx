@@ -2,12 +2,12 @@
 
 import React, { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { motion, AnimatePresence } from "motion/react";
-
-const SkillsCloud3D = dynamic(
-  () => import("./three/SkillsCloud3D").then((mod) => mod.SkillsCloud3D),
-  { ssr: false }
-);
+import { Marquee } from "@/components/ui/marquee";
+import { BlurFade } from "@/components/ui/blur-fade";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import {
   Code2,
   Server,
@@ -32,10 +32,22 @@ import {
   Send,
 } from "lucide-react";
 
+const SkillsCloud3D = dynamic(
+  () => import("./three/SkillsCloud3D").then((mod) => mod.SkillsCloud3D),
+  { ssr: false }
+);
+
+const levelProgress: Record<string, number> = {
+  Expert: 95,
+  Advanced: 86,
+  Intermediate: 74,
+  Basic: 58,
+};
+
 export function Skills() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
-  const [show3DCloud, setShow3DCloud] = useState(true);
+  const [show3DCloud, setShow3DCloud] = useState(false);
 
   const skillCategories = [
     {
@@ -100,105 +112,132 @@ export function Skills() {
 
   const categories = ["All", ...skillCategories.map((c) => c.category)];
 
-  const allSkillNames = useMemo(
-    () => Array.from(new Set(skillCategories.flatMap((c) => c.skills.map((s) => s.name)))),
-    []
-  );
+  const allSkillsFlat = useMemo(() => {
+    const seen = new Set<string>();
+    return skillCategories.flatMap((c) =>
+      c.skills
+        .filter((s) => {
+          if (seen.has(s.name)) return false;
+          seen.add(s.name);
+          return true;
+        })
+        .map((s) => ({ ...s, category: c.category }))
+    );
+  }, []);
 
-  const filteredCategories = skillCategories
-    .map((cat) => {
-      if (activeCategory !== "All" && cat.category !== activeCategory) {
-        return null;
-      }
-      const filteredSkills = cat.skills.filter((skill) =>
-        skill.name.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-      if (filteredSkills.length === 0) return null;
-      return { ...cat, skills: filteredSkills };
-    })
-    .filter(Boolean);
+  const allSkillNames = useMemo(() => allSkillsFlat.map((s) => s.name), [allSkillsFlat]);
+
+  const filteredSkills = useMemo(() => {
+    return skillCategories.flatMap((cat) => {
+      if (activeCategory !== "All" && cat.category !== activeCategory) return [];
+      return cat.skills
+        .filter((s) => s.name.toLowerCase().includes(searchQuery.toLowerCase()))
+        .map((s) => ({ ...s, category: cat.category }));
+    });
+  }, [activeCategory, searchQuery]);
 
   return (
-    <section id="skills" className="py-24 px-6 relative bg-card/20 border-y border-border/60">
-      <div className="max-w-6xl mx-auto space-y-12">
-        {/* HEADING */}
-        <div className="text-center max-w-3xl mx-auto space-y-3">
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <span className="text-accent text-xs font-bold tracking-widest uppercase">
-              // Core Competencies
-            </span>
-          </motion.div>
-
-          <motion.h2
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground"
-          >
-            Technical Stack & Engineering Skills
-          </motion.h2>
-
-          <motion.p
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-            className="text-muted-foreground text-base"
-          >
-            Full-stack engineering expertise across the PERN stack (PostgreSQL, Express, React, Node.js), Next.js App Router, cloud infrastructure, and relational database systems.
-          </motion.p>
+    <section id="skills" className="py-24 px-4 sm:px-6 border-y border-border/70 bg-card/25">
+      <div className="max-w-7xl mx-auto space-y-10">
+        {/* SECTION HEADER */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-border/70 pb-8">
+          <div className="space-y-2 max-w-2xl">
+            <BlurFade inView delay={0.05}>
+              <span className="text-xs font-mono uppercase tracking-widest text-primary font-semibold">
+                03 / Technical Matrix
+              </span>
+            </BlurFade>
+            <BlurFade inView delay={0.1}>
+              <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-foreground">
+                Tools &amp; engineering stack.
+              </h2>
+            </BlurFade>
+          </div>
+          <BlurFade inView delay={0.15}>
+            <p className="text-sm sm:text-base text-muted-foreground max-w-md leading-relaxed">
+              Filter by discipline or search any technology across frontend, backend services, relational databases, and cloud infrastructure.
+            </p>
+          </BlurFade>
         </div>
 
-        {/* SEARCH & FILTER BAR */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-2 sm:pb-0">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setActiveCategory(cat)}
-                className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap ${
-                  activeCategory === cat
-                    ? "bg-accent text-accent-foreground shadow-md"
-                    : "bg-card border border-border text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+        {/* MARQUEE STRIP */}
+        <div className="relative overflow-hidden rounded-xl border border-border/70 bg-background/70 py-2">
+          <Marquee pauseOnHover className="[--duration:30s]">
+            {allSkillsFlat.map((skill) => {
+              const Icon = skill.icon;
+              return (
+                <button
+                  key={skill.name}
+                  type="button"
+                  onClick={() => {
+                    setActiveCategory("All");
+                    setSearchQuery((prev) =>
+                      prev.toLowerCase() === skill.name.toLowerCase() ? "" : skill.name
+                    );
+                  }}
+                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-card border border-border hover:border-primary/60 text-xs font-mono text-foreground transition-colors cursor-pointer"
+                >
+                  <Icon className="w-3.5 h-3.5 text-primary" />
+                  <span>{skill.name}</span>
+                </button>
+              );
+            })}
+          </Marquee>
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-background to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-background to-transparent" />
+        </div>
+
+        {/* CATEGORY FILTER & SEARCH CONTROLS */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div
+            role="group"
+            aria-label="Skill categories"
+            className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-background/80 border border-border p-1 w-full lg:w-auto"
+          >
+            {categories.map((cat) => {
+              const active = activeCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setActiveCategory(cat)}
+                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                    active
+                      ? "bg-primary text-primary-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <button
+          <div className="flex items-center gap-2.5 w-full lg:w-auto">
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={() => setShow3DCloud((prev) => !prev)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all whitespace-nowrap cursor-pointer ${
-                show3DCloud
-                  ? "bg-accent/15 border-accent/40 text-accent"
-                  : "bg-card border-border text-muted-foreground hover:text-foreground"
-              }`}
+              className="rounded-lg text-xs font-mono cursor-pointer shrink-0"
             >
-              {show3DCloud ? "Hide 3D Sphere" : "Show 3D Sphere"}
-            </button>
+              {show3DCloud ? "Hide 3D View" : "3D Sphere View"}
+            </Button>
 
-            <div className="relative flex-1 sm:w-60">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <input
+            <div className="relative flex-1 lg:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+              <Input
                 type="text"
-                placeholder="Search tech..."
+                placeholder="Search technology..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-1.5 rounded-full bg-card border border-border focus:border-accent text-xs text-foreground outline-none transition-colors"
+                className="pl-9 h-9 bg-background/80 border-border text-xs"
               />
             </div>
           </div>
         </div>
 
-        {/* INTERACTIVE 3D SKILLS CLOUD */}
         {show3DCloud && (
           <SkillsCloud3D
             skills={allSkillNames}
@@ -212,55 +251,44 @@ export function Skills() {
           />
         )}
 
-        {/* GRID */}
-        <motion.div layout className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <AnimatePresence mode="popLayout">
-            {filteredCategories.map((catGroup: any) => {
-              const CategoryIcon = catGroup.icon;
-              return (
-                <motion.div
-                  key={catGroup.category}
-                  layout
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <div className="p-6 rounded-2xl border border-border bg-card/60 backdrop-blur-md h-full space-y-5">
-                    <div className="flex items-center gap-3 border-b border-border/60 pb-3.5">
-                      <div className="p-2 rounded-lg bg-accent/10 border border-accent/20 text-accent">
-                        <CategoryIcon className="w-4 h-4" />
-                      </div>
-                      <h3 className="font-bold text-base text-foreground">
-                        {catGroup.category}
-                      </h3>
+        {/* STUDIO SKILL MATRIX */}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {filteredSkills.map((skill, idx) => {
+            const Icon = skill.icon || Code2;
+            const pct = levelProgress[skill.level] ?? 75;
+            return (
+              <div
+                key={`${skill.category}-${skill.name}-${idx}`}
+                className="rounded-xl border border-border bg-card/75 p-4 space-y-3 hover:border-primary/50 transition-colors"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="p-2 rounded-lg bg-primary/10 text-primary shrink-0">
+                      <Icon className="w-4 h-4" />
                     </div>
-
-                    <div className="flex flex-wrap gap-2">
-                      {catGroup.skills.map((skill: any) => {
-                        const SkillIcon = skill.icon || Code2;
-                        return (
-                          <div
-                            key={skill.name}
-                            className="px-3 py-1.5 rounded-xl bg-muted/60 border border-border flex items-center gap-2 hover:border-accent/40 transition-colors group"
-                          >
-                            <SkillIcon className="w-3.5 h-3.5 text-accent group-hover:scale-110 transition-transform" />
-                            <span className="text-xs font-semibold text-foreground">
-                              {skill.name}
-                            </span>
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-background text-muted-foreground">
-                              {skill.level}
-                            </span>
-                          </div>
-                        );
-                      })}
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-foreground truncate">
+                        {skill.name}
+                      </p>
+                      <p className="text-[11px] font-mono text-muted-foreground truncate">
+                        {skill.category}
+                      </p>
                     </div>
                   </div>
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
-        </motion.div>
+                  <Badge variant="outline" className="text-[10px] font-mono shrink-0">
+                    {skill.level}
+                  </Badge>
+                </div>
+
+                <Progress
+                  value={pct}
+                  aria-label={`${skill.name} proficiency (${pct}%)`}
+                  className="h-1.5"
+                />
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

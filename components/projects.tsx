@@ -1,13 +1,21 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
 import Image from "next/image";
-import { SpotlightCard } from "./reactbits/SpotlightCard";
-import { TiltedCard } from "./reactbits/TiltedCard";
-import { DecryptedText } from "./reactbits/DecryptedText";
-import { MagnetButton } from "./reactbits/MagnetButton";
-import { ExternalLink, Sparkles, CheckCircle2, X } from "lucide-react";
+import { Safari } from "@/components/ui/safari";
+import { BorderBeam } from "@/components/ui/border-beam";
+import { BlurFade } from "@/components/ui/blur-fade";
+import { ShimmerButton } from "@/components/ui/shimmer-button";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { ExternalLink, Sparkles, CheckCircle2, ArrowUpRight, Layers } from "lucide-react";
 
 interface Project {
   id: number;
@@ -17,19 +25,11 @@ interface Project {
   longDescription: string;
   tags: string[];
   live: string;
-  github?: string;
   image: string;
   highlights: string[];
 }
 
 export function Projects() {
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [failedImages, setFailedImages] = useState<Record<number, boolean>>({});
-
-  const handleImageError = (id: number) => {
-    setFailedImages((prev) => ({ ...prev, [id]: true }));
-  };
-
   const projects: Project[] = [
     {
       id: 1,
@@ -141,264 +141,288 @@ export function Projects() {
     },
   ];
 
+  const [activeId, setActiveId] = useState<number>(1);
+  const [modalProject, setModalProject] = useState<Project | null>(null);
+  const [failedImages, setFailedImages] = useState<Record<number, boolean>>({});
+
+  const activeProject = projects.find((p) => p.id === activeId) ?? projects[0];
+
+  const handleImageError = (id: number) => {
+    setFailedImages((prev) => ({ ...prev, [id]: true }));
+  };
+
   const projectsJsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    "name": "Vishal Sharma - Full-Stack & PERN Projects",
-    "itemListElement": projects.map((p, index) => ({
+    name: "Vishal Sharma - Full-Stack & PERN Projects",
+    itemListElement: projects.map((p, index) => ({
       "@type": "ListItem",
-      "position": index + 1,
-      "item": {
+      position: index + 1,
+      item: {
         "@type": "SoftwareApplication",
-        "name": p.title,
-        "applicationCategory": p.category,
-        "description": p.description,
-        "url": p.live,
-        "author": {
+        name: p.title,
+        applicationCategory: p.category,
+        description: p.description,
+        url: p.live,
+        author: {
           "@type": "Person",
-          "name": "Vishal Sharma",
+          name: "Vishal Sharma",
         },
       },
     })),
   };
 
   return (
-    <section id="projects" className="py-24 px-6 relative overflow-hidden">
+    <section id="projects" className="py-24 px-4 sm:px-6 max-w-7xl mx-auto">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(projectsJsonLd) }}
       />
-      <div className="max-w-6xl mx-auto space-y-16">
-        {/* HEADING */}
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <span className="text-accent text-xs font-bold tracking-widest uppercase">
-              // Featured Case Studies & Production Work
-            </span>
-          </motion.div>
 
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="text-3xl sm:text-5xl font-extrabold tracking-tight"
-          >
-            Featured{" "}
-            <DecryptedText
-              text="Projects & Architecture"
-              speed={40}
-              maxIterations={10}
-              animateOn="view"
-              className="bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent"
-            />
-          </motion.h2>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-            className="text-muted-foreground text-base sm:text-lg"
-          >
-            Production web platforms and enterprise applications engineered with the PERN stack, Next.js, and high-performance databases.
-          </motion.p>
+      <div className="space-y-12">
+        {/* SECTION HEADER */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-border/70 pb-8">
+          <div className="space-y-2 max-w-2xl">
+            <BlurFade inView delay={0.05}>
+              <span className="text-xs font-mono uppercase tracking-widest text-primary font-semibold">
+                02 / Selected Production Work
+              </span>
+            </BlurFade>
+            <BlurFade inView delay={0.1}>
+              <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-foreground">
+                Shipped platforms &amp; case studies.
+              </h2>
+            </BlurFade>
+          </div>
+          <BlurFade inView delay={0.15}>
+            <p className="text-sm sm:text-base text-muted-foreground max-w-md leading-relaxed">
+              Select any project on the left to inspect its live preview inside the browser stage, or open its architectural breakdown.
+            </p>
+          </BlurFade>
         </div>
 
-        {/* PROJECTS GRID WITH SUBTLE 3D TILT */}
-        <div className="grid lg:grid-cols-3 md:grid-cols-2 gap-8">
-          {projects.map((project, idx) => (
-            <motion.div
-              key={project.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: idx * 0.1 }}
-              className="h-full"
-            >
-              <TiltedCard maxRotation={7} scaleOnHover={1.02} className="h-full rounded-2xl">
-                <SpotlightCard className="h-full flex flex-col justify-between overflow-hidden group border border-border/80 bg-card/60 backdrop-blur-xl hover:border-accent/60 transition-all duration-300 shadow-lg shadow-black/20">
-                  {/* IMAGE CONTAINER WITH PARALLAX ZOOM */}
-                  <div className="relative w-full h-52 overflow-hidden bg-card">
-                    <Image
-                      src={failedImages[project.id] ? "/placeholder.jpg" : project.image}
-                      alt={`${project.title} - Full-Stack Web Application by Vishal Sharma`}
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      onError={() => handleImageError(project.id)}
-                      className="object-cover object-top group-hover:scale-108 transition-transform duration-700 ease-out"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-card via-card/25 to-transparent opacity-90" />
-
-                    {/* CATEGORY BADGE */}
-                    <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-background/80 backdrop-blur-md border border-border/80 text-[11px] font-semibold text-accent">
-                      {project.category}
-                    </div>
-                  </div>
-
-                  {/* CONTENT */}
-                  <div className="p-6 flex flex-col flex-grow justify-between space-y-4">
-                    <div className="space-y-2">
-                      <h3 className="text-xl font-bold text-foreground group-hover:text-accent transition-colors">
+        {/* INTERACTIVE SPLIT SAFARI SHOWCASE */}
+        <div className="grid lg:grid-cols-12 gap-8 items-start">
+          {/* LEFT: PROJECT INDEX SELECTOR */}
+          <div className="lg:col-span-5 space-y-2.5">
+            {projects.map((project, idx) => {
+              const isSelected = project.id === activeProject.id;
+              return (
+                <button
+                  key={project.id}
+                  type="button"
+                  onClick={() => setActiveId(project.id)}
+                  className={`w-full text-left rounded-2xl border p-4 transition-all cursor-pointer ${
+                    isSelected
+                      ? "bg-card border-primary/60 shadow-lg"
+                      : "bg-card/40 border-border/70 hover:bg-card/75 hover:border-border"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] font-mono text-primary font-semibold">
+                          0{idx + 1}
+                        </span>
+                        <span className="text-[11px] font-mono text-muted-foreground truncate">
+                          {project.category}
+                        </span>
+                      </div>
+                      <h3
+                        className={`font-bold text-base sm:text-lg transition-colors ${
+                          isSelected ? "text-foreground" : "text-foreground/80"
+                        }`}
+                      >
                         {project.title}
                       </h3>
-                      <p className="text-muted-foreground text-sm line-clamp-3 leading-relaxed">
+                      <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                         {project.description}
                       </p>
                     </div>
-
-                    {/* TAGS */}
-                    <div className="flex flex-wrap gap-1.5 pt-2">
-                      {project.tags.slice(0, 4).map((tag) => (
-                        <span
-                          key={tag}
-                          className="text-[11px] px-2.5 py-1 rounded-lg bg-accent/10 border border-accent/20 text-accent font-mono"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                      {project.tags.length > 4 && (
-                        <span className="text-[11px] px-2 py-1 rounded-lg bg-muted/70 text-muted-foreground font-mono">
-                          +{project.tags.length - 4}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* ACTION BUTTONS */}
-                    <div className="pt-4 border-t border-border/60 flex items-center justify-between gap-3">
-                      <button
-                        onClick={() => setSelectedProject(project)}
-                        className="text-xs font-semibold text-accent hover:underline flex items-center gap-1 cursor-pointer"
-                      >
-                        <span>Read Details</span>
-                        <span>→</span>
-                      </button>
-
-                      <MagnetButton strength={0.25}>
-                        <a
-                          href={project.live}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-blue-500/20 hover:opacity-95 transition-opacity"
-                        >
-                          <span>Live Demo</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      </MagnetButton>
-                    </div>
+                    <ArrowUpRight
+                      className={`w-4 h-4 shrink-0 mt-1 transition-transform ${
+                        isSelected ? "text-primary translate-x-0.5 -translate-y-0.5" : "text-muted-foreground/60"
+                      }`}
+                    />
                   </div>
-                </SpotlightCard>
-              </TiltedCard>
-            </motion.div>
-          ))}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* RIGHT: MAGICUI SAFARI LIVE STAGE */}
+          <div className="lg:col-span-7 lg:sticky lg:top-24">
+            <div className="relative rounded-3xl border border-border bg-card/80 backdrop-blur-xl p-4 sm:p-6 shadow-2xl space-y-6 overflow-hidden">
+              <BorderBeam
+                size={220}
+                duration={10}
+                borderWidth={1.3}
+                colorFrom="#10b981"
+                colorTo="#f59e0b"
+              />
+
+              <div className="relative">
+                <Safari
+                  url={activeProject.live.replace(/^https?:\/\//, "")}
+                  imageSrc={
+                    failedImages[activeProject.id]
+                      ? "/placeholder.jpg"
+                      : activeProject.image
+                  }
+                  className="w-full drop-shadow-xl"
+                />
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <Badge
+                      variant="outline"
+                      className="mb-1.5 border-primary/30 bg-primary/10 text-primary font-mono text-[10px]"
+                    >
+                      {activeProject.category}
+                    </Badge>
+                    <h3 className="text-2xl font-extrabold text-foreground">
+                      {activeProject.title}
+                    </h3>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setModalProject(activeProject)}
+                      className="rounded-xl border-border cursor-pointer"
+                    >
+                      <Layers className="w-3.5 h-3.5 text-primary" />
+                      <span>Case Study</span>
+                    </Button>
+
+                    <ShimmerButton
+                      href={activeProject.live}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      shimmerColor="#6ee7b7"
+                      borderRadius="10px"
+                      background="linear-gradient(135deg, #059669, #0d9488)"
+                      className="px-4 py-2 text-xs font-semibold"
+                    >
+                      <span className="flex items-center gap-1.5">
+                        <span>Live Site</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </span>
+                    </ShimmerButton>
+                  </div>
+                </div>
+
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {activeProject.longDescription}
+                </p>
+
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {activeProject.tags.map((tag) => (
+                    <Badge
+                      key={tag}
+                      variant="secondary"
+                      className="rounded-md bg-muted/80 text-foreground/85 font-mono text-[11px]"
+                    >
+                      {tag}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* PROJECT DETAIL MODAL */}
-      <AnimatePresence>
-        {selectedProject && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSelectedProject(null)}
-              className="absolute inset-0 bg-background/80 backdrop-blur-md"
-            />
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.92, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: 20 }}
-              transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-3xl bg-card/95 backdrop-blur-2xl border border-border/80 p-6 sm:p-8 shadow-2xl space-y-6 z-10 scrollbar-thin"
-            >
-              {/* CLOSE BUTTON */}
-              <button
-                onClick={() => setSelectedProject(null)}
-                className="absolute top-4 right-4 z-20 p-2 rounded-full bg-muted/90 border border-border text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-
-              {/* MODAL IMAGE */}
-              <div className="relative w-full h-64 rounded-2xl overflow-hidden border border-border/80">
+      {/* CASE STUDY DIALOG */}
+      <Dialog
+        open={Boolean(modalProject)}
+        onOpenChange={(open) => {
+          if (!open) setModalProject(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl bg-card/95 backdrop-blur-2xl border-border p-6 sm:p-8 shadow-2xl space-y-4">
+          {modalProject && (
+            <>
+              <div className="relative w-full h-56 sm:h-64 rounded-2xl overflow-hidden border border-border">
                 <Image
-                  src={failedImages[selectedProject.id] ? "/placeholder.jpg" : selectedProject.image}
-                  alt={selectedProject.title}
+                  src={failedImages[modalProject.id] ? "/placeholder.jpg" : modalProject.image}
+                  alt={modalProject.title}
                   fill
                   sizes="(max-width: 768px) 100vw, 800px"
-                  onError={() => handleImageError(selectedProject.id)}
+                  onError={() => handleImageError(modalProject.id)}
                   className="object-cover object-top"
                 />
               </div>
 
-              {/* MODAL HEADER */}
-              <div className="space-y-2">
-                <span className="text-xs font-mono text-accent uppercase tracking-wider">
-                  {selectedProject.category}
-                </span>
-                <h3 className="text-2xl sm:text-3xl font-extrabold text-foreground">
-                  {selectedProject.title}
-                </h3>
-              </div>
+              <DialogHeader className="space-y-1.5 text-left">
+                <Badge
+                  variant="outline"
+                  className="w-fit border-primary/30 bg-primary/10 text-primary font-mono text-[11px] uppercase tracking-wider"
+                >
+                  {modalProject.category}
+                </Badge>
+                <DialogTitle className="text-2xl sm:text-3xl font-extrabold text-foreground">
+                  {modalProject.title}
+                </DialogTitle>
+                <DialogDescription className="text-muted-foreground text-sm sm:text-base leading-relaxed pt-1">
+                  {modalProject.longDescription}
+                </DialogDescription>
+              </DialogHeader>
 
-              {/* DETAILED DESCRIPTION */}
-              <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
-                {selectedProject.longDescription}
-              </p>
-
-              {/* KEY HIGHLIGHTS */}
-              <div className="space-y-3">
+              <div className="space-y-3 pt-1">
                 <h4 className="font-bold text-foreground text-sm flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-accent" />
+                  <Sparkles className="w-4 h-4 text-primary" />
                   <span>Key Technical Accomplishments</span>
                 </h4>
                 <div className="grid sm:grid-cols-2 gap-2.5">
-                  {selectedProject.highlights.map((h, i) => (
+                  {modalProject.highlights.map((h, i) => (
                     <div key={i} className="flex items-start gap-2 text-xs sm:text-sm text-muted-foreground">
-                      <CheckCircle2 className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                       <span>{h}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* ALL TECH TAGS */}
-              <div className="space-y-2">
+              <div className="space-y-2 pt-1">
                 <h4 className="font-bold text-foreground text-sm">Technologies Used</h4>
                 <div className="flex flex-wrap gap-2">
-                  {selectedProject.tags.map((tag) => (
-                    <span
+                  {modalProject.tags.map((tag) => (
+                    <Badge
                       key={tag}
-                      className="px-3 py-1 rounded-lg bg-accent/10 border border-accent/30 text-accent font-mono text-xs"
+                      variant="outline"
+                      className="px-3 py-1 rounded-lg bg-primary/10 border-primary/30 text-primary font-mono text-xs"
                     >
                       {tag}
-                    </span>
+                    </Badge>
                   ))}
                 </div>
               </div>
 
-              {/* FOOTER ACTIONS */}
-              <div className="pt-4 border-t border-border flex items-center justify-end gap-3">
-                <a
-                  href={selectedProject.live}
+              <div className="pt-4 border-t border-border flex items-center justify-end">
+                <ShimmerButton
+                  href={modalProject.live}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-600 text-white font-bold text-sm flex items-center gap-2 shadow-lg shadow-blue-500/25 hover:opacity-95 transition-opacity"
+                  shimmerColor="#6ee7b7"
+                  borderRadius="12px"
+                  background="linear-gradient(135deg, #059669, #0d9488)"
+                  className="px-6 py-3 text-sm font-bold"
                 >
-                  <span>Visit Live Project</span>
-                  <ExternalLink className="w-4 h-4" />
-                </a>
+                  <span className="flex items-center gap-2">
+                    <span>Visit Live Project</span>
+                    <ExternalLink className="w-4 h-4" />
+                  </span>
+                </ShimmerButton>
               </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

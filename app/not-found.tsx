@@ -133,7 +133,7 @@ export default async function NotFound() {
 
       {/* Footer */}
       <footer className="w-full text-center py-6 text-xs text-muted-foreground border-t border-border/40">
-        &copy; {new Date().getFullYear()} Vishal Sharma &bull; Built with Next.js &amp; PostgreSQL
+        &copy; 2026 Vishal Sharma &bull; Built with Next.js &amp; PostgreSQL
       </footer>
     </div>
   );

@@ -1,223 +1,330 @@
 "use client";
 
-import React, { useState } from "react";
-import dynamic from "next/dynamic";
-import { motion } from "motion/react";
+import React, { useRef, useState } from "react";
 import Image from "next/image";
-import { useIdleMount } from "@/hooks/use-idle-mount";
-import { RotatingText } from "./reactbits/RotatingText";
-import { MagnetButton } from "./reactbits/MagnetButton";
-import { ArrowRight, Github, Linkedin, Code, Terminal, Cpu, User } from "lucide-react";
+import { AuroraText } from "@/components/ui/aurora-text";
+import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
+import { LineShadowText } from "@/components/ui/line-shadow-text";
+import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { ShimmerButton } from "@/components/ui/shimmer-button";
+import { BorderBeam } from "@/components/ui/border-beam";
+import { NumberTicker } from "@/components/ui/number-ticker";
+import { WordRotate } from "@/components/ui/word-rotate";
+import { BlurFade } from "@/components/ui/blur-fade";
+import { Terminal, TypingAnimation, AnimatedSpan } from "@/components/ui/terminal";
+import { AnimatedBeam } from "@/components/ui/animated-beam";
+import { Badge } from "@/components/ui/badge";
+import {
+  Github,
+  Linkedin,
+  User,
+  Database,
+  Server,
+  Globe,
+  Cpu,
+  ArrowUpRight,
+  MapPin,
+} from "lucide-react";
 
-const HeroTechOrb = dynamic(
-  () => import("./three/HeroTechOrb").then((mod) => mod.HeroTechOrb),
-  { ssr: false }
-);
+function ArchitectureBeamDiagram() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const clientRef = useRef<HTMLDivElement>(null);
+  const apiRef = useRef<HTMLDivElement>(null);
+  const dbRef = useRef<HTMLDivElement>(null);
+  const cacheRef = useRef<HTMLDivElement>(null);
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative flex h-full min-h-[250px] w-full flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card/75 p-5 backdrop-blur-xl"
+    >
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+          System Flow
+        </span>
+        <Badge
+          variant="outline"
+          className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono text-[10px]"
+        >
+          PERN + Redis
+        </Badge>
+      </div>
+
+      <div className="relative z-10 flex items-center justify-between gap-2 py-4">
+        {/* CLIENT */}
+        <div
+          ref={clientRef}
+          className="flex flex-col items-center gap-1.5 rounded-xl border border-border bg-background/95 px-3 py-2.5 shadow-sm"
+        >
+          <Globe className="w-5 h-5 text-emerald-500" />
+          <span className="text-[11px] font-mono font-semibold text-foreground">Next.js</span>
+        </div>
+
+        {/* API GATEWAY */}
+        <div
+          ref={apiRef}
+          className="flex flex-col items-center gap-1.5 rounded-xl border border-primary/40 bg-background/95 px-3.5 py-3 shadow-md"
+        >
+          <Server className="w-5 h-5 text-primary" />
+          <span className="text-[11px] font-mono font-semibold text-foreground">Node / API</span>
+        </div>
+
+        {/* DATA LAYER */}
+        <div className="flex flex-col gap-3">
+          <div
+            ref={dbRef}
+            className="flex items-center gap-2 rounded-xl border border-border bg-background/95 px-3 py-2 shadow-sm"
+          >
+            <Database className="w-4 h-4 text-amber-500" />
+            <span className="text-[11px] font-mono font-semibold text-foreground">Postgres</span>
+          </div>
+          <div
+            ref={cacheRef}
+            className="flex items-center gap-2 rounded-xl border border-border bg-background/95 px-3 py-2 shadow-sm"
+          >
+            <Cpu className="w-4 h-4 text-emerald-500" />
+            <span className="text-[11px] font-mono font-semibold text-foreground">Redis</span>
+          </div>
+        </div>
+      </div>
+
+      <p className="text-xs text-muted-foreground leading-relaxed">
+        SSR &amp; edge-cached UI, typed REST/WebSocket APIs, and indexed relational queries.
+      </p>
+
+      <AnimatedBeam
+        containerRef={containerRef}
+        fromRef={clientRef}
+        toRef={apiRef}
+        gradientStartColor="#10b981"
+        gradientStopColor="#f59e0b"
+        duration={3.2}
+      />
+      <AnimatedBeam
+        containerRef={containerRef}
+        fromRef={apiRef}
+        toRef={dbRef}
+        curvature={-28}
+        gradientStartColor="#10b981"
+        gradientStopColor="#f59e0b"
+        duration={3.2}
+        delay={0.4}
+      />
+      <AnimatedBeam
+        containerRef={containerRef}
+        fromRef={apiRef}
+        toRef={cacheRef}
+        curvature={28}
+        gradientStartColor="#10b981"
+        gradientStopColor="#14b8a6"
+        duration={3.2}
+        delay={0.8}
+      />
+    </div>
+  );
+}
 
 export function Hero() {
   const [imgError, setImgError] = useState(false);
-  const [show3DMode, setShow3DMode] = useState(false);
-  const mountOrb = useIdleMount();
 
   const roles = [
     "PERN Stack Developer",
     "Full-Stack Architect",
     "Backend Systems Specialist",
-    "React & Next.js Engineer",
-  ];
-
-  const stats = [
-    { value: "3+", label: "Years Experience", icon: Terminal },
-    { value: "6+", label: "Projects Completed", icon: Code },
-    { value: "100%", label: "Code Quality", icon: Cpu },
+    "Next.js & TypeScript Engineer",
   ];
 
   return (
-    <section id="hero" className="relative pt-36 pb-24 px-6 max-w-6xl mx-auto overflow-hidden">
-      {/* Midnight Digital dual-tone glow */}
-      <div className="absolute top-1/4 left-1/5 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
-      <div className="absolute bottom-1/4 right-1/6 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl pointer-events-none -z-10" />
-
-      <div className="grid lg:grid-cols-12 gap-12 items-center">
-        {/* LEFT COLUMN */}
-        <div className="lg:col-span-7 space-y-8 text-left">
-          {/* AVAILABILITY BADGE */}
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-card/70 backdrop-blur-md border border-accent/30 text-xs font-semibold text-accent shadow-sm"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <span>Available for Full-Time Roles & Projects</span>
-          </motion.div>
-
-          {/* MAIN HEADING */}
-          <div className="space-y-3">
-            <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-foreground leading-[1.1]">
-              Hi, I'm{" "}
-              <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent">
-                Vishal Sharma
-              </span>
-            </h1>
-
-            <div className="text-2xl sm:text-3xl font-bold text-muted-foreground flex items-center gap-2 flex-wrap">
-              <span>Passionate</span>
-              <RotatingText texts={roles} interval={3000} className="font-extrabold text-foreground" />
-            </div>
-          </div>
-
-          {/* DESCRIPTION */}
-          <p className="text-lg text-muted-foreground leading-relaxed max-w-2xl">
-            Full-Stack Developer specializing in building high-performance web applications using{" "}
-            <span className="text-foreground font-semibold">PostgreSQL, Express.js, React, Node.js</span>, and{" "}
-            <span className="text-foreground font-semibold">Next.js</span>. Experienced in architecting robust RESTful APIs, relational databases, and scalable user interfaces.
-          </p>
-
-          {/* BUTTON GROUP */}
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="flex flex-wrap items-center gap-4 pt-2"
-          >
-            <MagnetButton strength={0.2}>
-              <a
-                href="#projects"
-                className="group px-7 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-600 text-white font-bold flex items-center gap-2 shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:opacity-95 transition-all"
-              >
-                <span>Explore My Work</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </a>
-            </MagnetButton>
-
-            <MagnetButton strength={0.15}>
-              <a
-                href="#contact"
-                className="px-6 py-3.5 rounded-xl bg-card/70 backdrop-blur-md border border-border/80 hover:border-accent/60 text-foreground font-semibold transition-all inline-block"
-              >
-                Contact Me
-              </a>
-            </MagnetButton>
-
-            {/* Social quick icons */}
-            <div className="flex items-center gap-2 pl-2">
-              <a
-                href="https://github.com/V4Ual"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 rounded-xl bg-card/70 backdrop-blur-md border border-border/80 hover:border-accent text-muted-foreground hover:text-accent transition-all"
-                aria-label="GitHub Profile"
-              >
-                <Github className="w-5 h-5" />
-              </a>
-              <a
-                href="https://www.linkedin.com/in/vishal-sharma-6639a322a/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 rounded-xl bg-card/70 backdrop-blur-md border border-border/80 hover:border-accent text-muted-foreground hover:text-accent transition-all"
-                aria-label="LinkedIn Profile"
-              >
-                <Linkedin className="w-5 h-5" />
-              </a>
-            </div>
-          </motion.div>
-
-          {/* STATS STRIP */}
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.5 }}
-            className="grid grid-cols-3 gap-3 sm:gap-4 pt-6 border-t border-border/60"
-          >
-            {stats.map((stat, idx) => {
-              const Icon = stat.icon;
-              return (
-                <div
-                  key={idx}
-                  className="p-3.5 rounded-2xl bg-card/45 backdrop-blur-md border border-border/60 hover:border-accent/40 transition-colors space-y-1"
-                >
-                  <div className="flex items-center gap-2">
-                    <Icon className="w-4 h-4 text-accent" />
-                    <span className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
-                      {stat.value}
-                    </span>
-                  </div>
-                  <p className="text-[11px] sm:text-xs text-muted-foreground font-medium">
-                    {stat.label}
-                  </p>
-                </div>
-              );
-            })}
-          </motion.div>
+    <section id="hero" className="relative pt-28 pb-20 px-4 sm:px-6 max-w-7xl mx-auto">
+      {/* EDITORIAL HEADER BLOCK */}
+      <div className="max-w-4xl space-y-6">
+        <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-card border border-border shadow-xs">
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+          </span>
+          <AnimatedShinyText className="text-xs font-mono font-medium text-foreground/85 dark:text-foreground/90">
+            Available for Full-Time Roles &amp; Architecture Consulting
+          </AnimatedShinyText>
         </div>
 
-        {/* RIGHT COLUMN: PROFILE CARD + INTERACTIVE 3D ORB */}
-        <div className="lg:col-span-5 flex justify-center">
-          <div className="relative w-full max-w-sm">
-            {/* Ambient 3D Orb halo behind the card (deferred until idle) */}
-            {mountOrb && (
-              <div className="absolute -inset-12 -z-10 opacity-70 pointer-events-none">
-                <HeroTechOrb />
-              </div>
-            )}
+        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-foreground leading-[1.04]">
+          Engineering Scalable{" "}
+          <LineShadowText
+            shadowColor="rgba(16, 185, 129, 0.45)"
+            className="italic font-black"
+          >
+            Full-Stack
+          </LineShadowText>{" "}
+          <AuroraText
+            colors={["#10b981", "#14b8a6", "#f59e0b", "#34d399"]}
+            speed={1.1}
+            className="font-black"
+          >
+            Systems.
+          </AuroraText>
+        </h1>
 
-            <div className="relative rounded-2xl p-2.5 bg-card/85 backdrop-blur-xl border border-border/80 shadow-2xl overflow-hidden group ring-1 ring-white/5">
-              {/* Toggle between Profile Photo & Interactive 3D Orb */}
-              {/* <button
-                type="button"
-                onClick={() => setShow3DMode((prev) => !prev)}
-                className="absolute top-5 right-5 z-20 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-background/80 backdrop-blur-md border border-border hover:border-accent text-[11px] font-semibold text-foreground transition-all cursor-pointer shadow-sm"
-                title={show3DMode ? "Show Profile Photo" : "Interact with 3D Core"}
-              >
-                <Box className="w-3.5 h-3.5 text-accent" />
-                <span>{show3DMode ? "Photo" : "3D Core"}</span>
-              </button> */}
+        <div>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 text-base sm:text-lg text-muted-foreground max-w-3xl">
+            <span>I&apos;m <strong className="text-foreground">Vishal Sharma</strong> —</span>
+            <WordRotate
+              words={roles}
+              duration={2600}
+              className="font-bold text-primary"
+            />
+          </div>
+          <p className="mt-2 text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
+            Architecting production platforms across{" "}
+            <span className="text-foreground font-semibold">PostgreSQL, Express.js, React, Node.js</span>, and{" "}
+            <span className="text-foreground font-semibold">Next.js</span> — from multi-location POS systems to luxury booking SaaS and real-time WebRTC apps.
+          </p>
+        </div>
 
-              <div className="relative overflow-hidden rounded-xl aspect-[4/5] bg-card">
-                {show3DMode ? (
-                  <div className="w-full h-full relative">
-                    <HeroTechOrb />
-                    <div className="absolute top-3 left-3 pointer-events-none px-2.5 py-1 rounded-full bg-background/70 backdrop-blur-sm border border-border/60 text-[10px] font-mono text-muted-foreground">
-                      Drag to rotate
-                    </div>
-                  </div>
-                ) : !imgError ? (
-                  <Image
-                    src="/photo.png"
-                    alt="Vishal Sharma - PERN Full-Stack Developer & Software Engineer"
-                    fill
-                    preload
-                    fetchPriority="high"
-                    sizes="(max-width: 640px) 90vw, 384px"
-                    onError={() => setImgError(true)}
-                    className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                  />
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center bg-card text-muted-foreground gap-2">
-                    <User className="w-16 h-16 text-accent" />
-                    <span className="text-sm font-semibold">Vishal Sharma</span>
-                  </div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-transparent to-transparent opacity-80 pointer-events-none" />
+        <div className="flex flex-wrap items-center gap-3.5 pt-2">
+          <InteractiveHoverButton
+            href="#projects"
+            className="rounded-xl border-border bg-foreground text-background hover:text-foreground px-6 py-3 text-sm font-semibold"
+          >
+            Explore Case Studies
+          </InteractiveHoverButton>
 
-                {/* BOTTOM OVERLAY */}
-                <div className="absolute bottom-4 left-4 right-4 p-3.5 rounded-xl bg-card/85 backdrop-blur-md border border-border/80 text-left space-y-0.5 pointer-events-none">
-                  <p className="text-xs text-accent font-semibold uppercase tracking-wider">
-                    Software Engineer
-                  </p>
-                  <p className="text-sm font-bold text-foreground">
-                    Node.js • Express • React • MySQL
-                  </p>
-                </div>
-              </div>
-            </div>
+          <ShimmerButton
+            href="#contact"
+            shimmerColor="#6ee7b7"
+            shimmerDuration="2.8s"
+            borderRadius="12px"
+            background="linear-gradient(135deg, #059669, #0d9488)"
+            className="px-6 py-3 text-sm font-semibold shadow-lg shadow-emerald-500/20"
+          >
+            <span className="flex items-center gap-2">
+              <span>Start a Conversation</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </span>
+          </ShimmerButton>
+
+          <div className="flex items-center gap-2 pl-1">
+            <a
+              href="https://github.com/V4Ual"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub Profile"
+              className="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-border bg-card hover:border-primary/60 text-muted-foreground hover:text-primary transition-colors"
+            >
+              <Github className="w-4 h-4" />
+            </a>
+            <a
+              href="https://www.linkedin.com/in/vishal-sharma-6639a322a/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn Profile"
+              className="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-border bg-card hover:border-primary/60 text-muted-foreground hover:text-primary transition-colors"
+            >
+              <Linkedin className="w-4 h-4" />
+            </a>
           </div>
         </div>
       </div>
+
+      {/* 3-TILE INTERACTIVE BENTO ROW */}
+      <BlurFade delay={0.28} direction="up" className="mt-14">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          {/* TILE 1: IDENTITY + LIVE METRICS */}
+          <div className="lg:col-span-4 relative rounded-2xl border border-border bg-card/75 backdrop-blur-xl p-5 flex flex-col justify-between gap-5 overflow-hidden">
+            <BorderBeam
+              size={160}
+              duration={9}
+              borderWidth={1.2}
+              colorFrom="#10b981"
+              colorTo="#f59e0b"
+            />
+
+            <div className="flex items-center gap-4">
+              <div className="relative w-20 h-20 rounded-2xl overflow-hidden border border-border shrink-0 bg-muted">
+                {!imgError ? (
+                  <Image
+                    src="/photo.png"
+                    alt="Vishal Sharma"
+                    fill
+                    preload
+                    fetchPriority="high"
+                    sizes="80px"
+                    onError={() => setImgError(true)}
+                    className="object-cover object-center"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <User className="w-8 h-8 text-primary" />
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-1 min-w-0">
+                <h2 className="font-bold text-lg text-foreground truncate">
+                  Vishal Sharma
+                </h2>
+                <p className="text-xs font-mono text-primary">
+                  PERN &amp; Next.js Engineer
+                </p>
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
+                  <MapPin className="w-3 h-3" />
+                  <span>Surat, India • Remote Ready</span>
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5 pt-3 border-t border-border/70">
+              <div className="rounded-xl bg-background/80 border border-border/70 p-3">
+                <div className="text-xl font-extrabold text-foreground">
+                  <NumberTicker value={3} delay={0.1} className="text-foreground" />+
+                </div>
+                <p className="text-[11px] text-muted-foreground">Years Exp.</p>
+              </div>
+              <div className="rounded-xl bg-background/80 border border-border/70 p-3">
+                <div className="text-xl font-extrabold text-foreground">
+                  <NumberTicker value={6} delay={0.2} className="text-foreground" />+
+                </div>
+                <p className="text-[11px] text-muted-foreground">Live Apps</p>
+              </div>
+              <div className="rounded-xl bg-background/80 border border-border/70 p-3">
+                <div className="text-xl font-extrabold text-foreground">
+                  <NumberTicker value={35} delay={0.3} className="text-foreground" />%
+                </div>
+                <p className="text-[11px] text-muted-foreground">Faster SQL</p>
+              </div>
+            </div>
+          </div>
+
+          {/* TILE 2: INTERACTIVE TERMINAL */}
+          <div className="lg:col-span-4 flex">
+            <Terminal className="max-w-none max-h-none bg-card/85 border-border shadow-sm font-mono text-xs">
+              <TypingAnimation duration={32} className="text-emerald-500 font-semibold">
+                $ npx inspect-stack --engineer=vishal
+              </TypingAnimation>
+              <AnimatedSpan className="text-muted-foreground">
+                ✔ Next.js App Router + React 19 + TypeScript
+              </AnimatedSpan>
+              <AnimatedSpan className="text-muted-foreground">
+                ✔ Node.js, Express.js, NestJS &amp; Socket.io
+              </AnimatedSpan>
+              <AnimatedSpan className="text-muted-foreground">
+                ✔ PostgreSQL, MySQL, MongoDB &amp; Redis
+              </AnimatedSpan>
+              <AnimatedSpan className="text-amber-500">
+                ⚡ API latency reduced by 35%+ in prod
+              </AnimatedSpan>
+              <AnimatedSpan className="text-emerald-500 font-semibold">
+                Ready for full-stack architecture &amp; delivery.
+              </AnimatedSpan>
+            </Terminal>
+          </div>
+
+          {/* TILE 3: ANIMATED BEAM SYSTEM FLOW */}
+          <div className="lg:col-span-4 flex">
+            <ArchitectureBeamDiagram />
+          </div>
+        </div>
+      </BlurFade>
     </section>
   );
 }

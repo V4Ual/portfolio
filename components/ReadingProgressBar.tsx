@@ -24,7 +24,8 @@ export function ReadingProgressBar() {
     <div
       className="fixed top-0 left-0 right-0 h-[3px] bg-transparent z-50 pointer-events-none"
       role="progressbar"
-      aria-valuenow={completion}
+      aria-label="Article reading progress"
+      aria-valuenow={Math.round(completion)}
       aria-valuemin={0}
       aria-valuemax={100}
     >

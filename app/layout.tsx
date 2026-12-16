@@ -89,24 +89,12 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: "/icon.svg",
-        type: "image/svg+xml",
-      },
-      {
-        url: "/icon-light-32x32.png",
-        media: "(prefers-color-scheme: light)",
-        sizes: "32x32",
-        type: "image/png",
-      },
-      {
-        url: "/icon-dark-32x32.png",
-        media: "(prefers-color-scheme: dark)",
-        sizes: "32x32",
+        url: "/logo.png",
         type: "image/png",
       },
     ],
-    shortcut: "/icon.svg",
-    apple: "/apple-icon.png",
+    shortcut: "/logo.png",
+    apple: "/logo.png",
   },
   verification: {
     google:
