@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <main className="relative min-h-screen bg-background text-foreground overflow-x-hidden bg-ambient-mesh">
+    <main className="relative min-h-screen bg-background text-foreground overflow-x-clip bg-ambient-mesh">
       <GridPattern
         width={48}
         height={48}

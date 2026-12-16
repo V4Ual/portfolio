@@ -5,10 +5,22 @@ import {
   Link2,
   Check,
   Linkedin,
-  Twitter,
   Send,
   Share2,
 } from "lucide-react";
+
+function XLogoIcon({ className = "w-3.5 h-3.5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
 import { toast } from "sonner";
 
 interface BlogShareMenuProps {
@@ -59,7 +71,7 @@ export default function BlogShareMenu({ title, url, className = "" }: BlogShareM
   const encodedUrl = encodeURIComponent(url);
   const encodedTitle = encodeURIComponent(title);
 
-  const shareTwitter = `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`;
+  const shareX = `https://x.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`;
   const shareLinkedIn = `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
   const shareWhatsApp = `https://api.whatsapp.com/send?text=${encodedTitle}%20${encodedUrl}`;
 
@@ -87,16 +99,16 @@ export default function BlogShareMenu({ title, url, className = "" }: BlogShareM
         </span>
       </button>
 
-      {/* X / Twitter Share */}
+      {/* X Share */}
       <a
-        href={shareTwitter}
+        href={shareX}
         target="_blank"
         rel="noopener noreferrer"
-        className="w-8 h-8 rounded-full border border-border/80 bg-card/80 flex items-center justify-center text-muted-foreground hover:text-sky-400 hover:border-sky-400/50 hover:bg-sky-500/10 transition-all duration-200 shadow-xs"
-        title="Share on X (Twitter)"
+        className="w-8 h-8 rounded-full border border-border/80 bg-card/80 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-foreground/40 hover:bg-muted/80 transition-all duration-200 shadow-xs"
+        title="Share on X"
         aria-label="Share on X"
       >
-        <Twitter className="w-3.5 h-3.5" />
+        <XLogoIcon className="w-3.5 h-3.5" />
       </a>
 
       {/* LinkedIn Share */}

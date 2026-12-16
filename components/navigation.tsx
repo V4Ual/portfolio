@@ -45,17 +45,26 @@ export function Navigation() {
   }, []);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 24);
+    const getScrollY = () =>
+      window.scrollY ||
+      document.documentElement.scrollTop ||
+      document.body.scrollTop ||
+      0;
+
+    const handleScroll = (event?: Event) => {
+      const target = event?.target;
+      const targetScroll =
+        target instanceof HTMLElement ? target.scrollTop : 0;
+      const currentScroll = Math.max(getScrollY(), targetScroll);
+
+      setScrolled(currentScroll > 24);
       const sections = ["hero", "about", "projects", "skills", "experience", "blog", "contact"];
-      const scrollPosition = window.scrollY + 220;
 
       for (const section of sections) {
         const el = document.getElementById(section);
         if (el) {
-          const top = el.offsetTop;
-          const height = el.offsetHeight;
-          if (scrollPosition >= top && scrollPosition < top + height) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= 220 && rect.bottom > 220) {
             setActiveSection(section);
             break;
           }
@@ -65,8 +74,12 @@ export function Navigation() {
 
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    document.addEventListener("scroll", handleScroll, { passive: true, capture: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("scroll", handleScroll, true);
+    };
+  }, [pathname]);
 
   const isBlogPage = pathname.startsWith("/blog");
 
@@ -88,8 +101,8 @@ export function Navigation() {
       <header
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
           scrolled
-            ? "bg-background/85 backdrop-blur-xl border-b border-border/80 shadow-sm"
-            : "bg-transparent border-b border-transparent"
+            ? "bg-background/95 backdrop-blur-xl border-b border-border/80 shadow-md"
+            : "bg-background/80 backdrop-blur-md border-b border-border/30"
         }`}
       >
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
