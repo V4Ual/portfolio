@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Html, OrbitControls } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 import { useTheme } from "next-themes";
 import * as THREE from "three";
 import { SceneCanvas } from "./SceneCanvas";
@@ -11,6 +11,11 @@ interface SkillsCloud3DProps {
   skills: string[];
   onSelectSkill?: (skill: string) => void;
   activeSkill?: string;
+}
+
+interface CloudPoint {
+  label: string;
+  position: THREE.Vector3;
 }
 
 function fibonacciSpherePositions(count: number, radius: number): THREE.Vector3[] {
@@ -31,25 +36,48 @@ function fibonacciSpherePositions(count: number, radius: number): THREE.Vector3[
 }
 
 function CloudScene({
-  skills,
-  onSelectSkill,
-  activeSkill,
+  points,
   isDark,
-}: SkillsCloud3DProps & { isDark: boolean }) {
+  isPausedRef,
+  pillRefs,
+}: {
+  points: CloudPoint[];
+  isDark: boolean;
+  isPausedRef: React.RefObject<boolean>;
+  pillRefs: React.RefObject<Array<HTMLButtonElement | null>>;
+}) {
   const groupRef = useRef<THREE.Group>(null);
-  const [hovered, setHovered] = useState<string | null>(null);
+  const scratchWorld = useMemo(() => new THREE.Vector3(), []);
+  const scratchNdc = useMemo(() => new THREE.Vector3(), []);
 
-  const points = useMemo(() => {
-    const coords = fibonacciSpherePositions(skills.length, 2.35);
-    return skills.map((label, idx) => ({
-      label,
-      position: coords[idx],
-    }));
-  }, [skills]);
+  useFrame(({ camera, size }, delta) => {
+    const group = groupRef.current;
+    if (!group) return;
 
-  useFrame((_, delta) => {
-    if (groupRef.current && !hovered) {
-      groupRef.current.rotation.y += delta * 0.14;
+    if (!isPausedRef.current) {
+      group.rotation.y += delta * 0.14;
+    }
+
+    group.updateMatrixWorld();
+
+    const pills = pillRefs.current;
+    for (let i = 0; i < points.length; i++) {
+      const el = pills[i];
+      if (!el) continue;
+
+      scratchWorld.copy(points[i].position).applyMatrix4(group.matrixWorld);
+      const dist = camera.position.distanceTo(scratchWorld);
+      scratchNdc.copy(scratchWorld).project(camera);
+
+      const x = (scratchNdc.x * 0.5 + 0.5) * size.width;
+      const y = (-scratchNdc.y * 0.5 + 0.5) * size.height;
+      const scale = Math.min(1.18, Math.max(0.65, 5.2 / Math.max(dist, 0.5)));
+      const opacity = Math.min(1, Math.max(0.35, 1.35 - (dist - 3.5) / 5.5));
+      const zIndex = Math.round((1 - scratchNdc.z) * 1000);
+
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+      el.style.opacity = opacity.toFixed(2);
+      el.style.zIndex = String(zIndex);
     }
   });
 
@@ -70,35 +98,14 @@ function CloudScene({
           />
         </mesh>
 
-        {points.map(({ label, position }) => {
-          const isSelected =
-            activeSkill && activeSkill.toLowerCase() === label.toLowerCase();
-          const isHovered = hovered === label;
-
-          return (
-            <group key={label} position={position}>
-              <mesh>
-                <sphereGeometry args={[0.045, 8, 8]} />
-                <meshBasicMaterial color={wireColor} />
-              </mesh>
-              <Html center distanceFactor={7.5}>
-                <button
-                  type="button"
-                  onClick={() => onSelectSkill?.(label)}
-                  onMouseEnter={() => setHovered(label)}
-                  onMouseLeave={() => setHovered(null)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border backdrop-blur-md transition-all duration-200 cursor-pointer select-none ${
-                    isSelected || isHovered
-                      ? "bg-accent text-accent-foreground border-accent scale-110 shadow-lg shadow-cyan-500/25"
-                      : "bg-card/85 text-foreground border-border/80 hover:border-accent/60"
-                  }`}
-                >
-                  {label}
-                </button>
-              </Html>
-            </group>
-          );
-        })}
+        {points.map(({ label, position }) => (
+          <group key={label} position={position}>
+            <mesh>
+              <sphereGeometry args={[0.045, 8, 8]} />
+              <meshBasicMaterial color={wireColor} />
+            </mesh>
+          </group>
+        ))}
       </group>
 
       <OrbitControls
@@ -113,6 +120,8 @@ function CloudScene({
 /**
  * Interactive 3D Fibonacci-sphere skills cloud.
  * Drag to orbit, click any skill pill to filter the skills grid below.
+ * Skill pills are projected from 3D space onto a single-root DOM overlay to avoid
+ * nested ReactDOM.createRoot unmount races in React 19.
  */
 export function SkillsCloud3D({
   skills,
@@ -121,10 +130,21 @@ export function SkillsCloud3D({
 }: SkillsCloud3DProps) {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const isPausedRef = useRef(false);
+  const pillRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  const points = useMemo<CloudPoint[]>(() => {
+    const coords = fibonacciSpherePositions(skills.length, 2.35);
+    return skills.map((label, idx) => ({
+      label,
+      position: coords[idx],
+    }));
+  }, [skills]);
 
   if (!mounted) {
     return <div className="w-full h-[340px] sm:h-[380px]" />;
@@ -134,20 +154,63 @@ export function SkillsCloud3D({
 
   return (
     <div className="relative w-full h-[340px] sm:h-[380px] rounded-2xl border border-border/60 bg-card/30 backdrop-blur-sm overflow-hidden cursor-grab active:cursor-grabbing">
-      <div className="absolute top-3 left-4 z-10 pointer-events-none flex items-center gap-2">
+      <div className="absolute top-3 left-4 z-20 pointer-events-none flex items-center gap-2">
         <span className="inline-block w-2 h-2 rounded-full bg-accent animate-pulse" />
         <span className="text-[11px] font-mono text-muted-foreground">
           Drag to rotate • Click a skill to filter
         </span>
       </div>
+
       <SceneCanvas camera={{ position: [0, 0, 6.2], fov: 45 }}>
         <CloudScene
-          skills={skills}
-          onSelectSkill={onSelectSkill}
-          activeSkill={activeSkill}
+          points={points}
           isDark={isDark}
+          isPausedRef={isPausedRef}
+          pillRefs={pillRefs}
         />
       </SceneCanvas>
+
+      {/* Projected 2D skill pill overlay sharing the main React root */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden z-10">
+        {points.map(({ label }, idx) => {
+          const isSelected =
+            activeSkill && activeSkill.toLowerCase() === label.toLowerCase();
+          const isHovered = hovered === label;
+
+          return (
+            <button
+              key={label}
+              ref={(el) => {
+                pillRefs.current[idx] = el;
+              }}
+              type="button"
+              onClick={() => onSelectSkill?.(label)}
+              onMouseEnter={() => {
+                isPausedRef.current = true;
+                setHovered(label);
+              }}
+              onMouseLeave={() => {
+                isPausedRef.current = false;
+                setHovered(null);
+              }}
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                opacity: 0,
+                willChange: "transform, opacity",
+              }}
+              className={`pointer-events-auto px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border backdrop-blur-md transition-colors duration-200 cursor-pointer select-none ${
+                isSelected || isHovered
+                  ? "bg-accent text-accent-foreground border-accent shadow-lg shadow-cyan-500/25"
+                  : "bg-card/85 text-foreground border-border/80 hover:border-accent/60"
+              }`}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

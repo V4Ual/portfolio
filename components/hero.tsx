@@ -4,9 +4,10 @@ import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import { motion } from "motion/react";
 import Image from "next/image";
+import { useIdleMount } from "@/hooks/use-idle-mount";
 import { RotatingText } from "./reactbits/RotatingText";
 import { MagnetButton } from "./reactbits/MagnetButton";
-import { ArrowRight, Github, Linkedin, Code, Terminal, Cpu, User, Box } from "lucide-react";
+import { ArrowRight, Github, Linkedin, Code, Terminal, Cpu, User } from "lucide-react";
 
 const HeroTechOrb = dynamic(
   () => import("./three/HeroTechOrb").then((mod) => mod.HeroTechOrb),
@@ -16,6 +17,7 @@ const HeroTechOrb = dynamic(
 export function Hero() {
   const [imgError, setImgError] = useState(false);
   const [show3DMode, setShow3DMode] = useState(false);
+  const mountOrb = useIdleMount();
 
   const roles = [
     "PERN Stack Developer",
@@ -55,40 +57,25 @@ export function Hero() {
 
           {/* MAIN HEADING */}
           <div className="space-y-3">
-            <motion.h1
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="text-4xl sm:text-6xl font-extrabold tracking-tight text-foreground leading-[1.1]"
-            >
+            <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-foreground leading-[1.1]">
               Hi, I'm{" "}
               <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent">
                 Vishal Sharma
               </span>
-            </motion.h1>
+            </h1>
 
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="text-2xl sm:text-3xl font-bold text-muted-foreground flex items-center gap-2 flex-wrap"
-            >
+            <div className="text-2xl sm:text-3xl font-bold text-muted-foreground flex items-center gap-2 flex-wrap">
               <span>Passionate</span>
               <RotatingText texts={roles} interval={3000} className="font-extrabold text-foreground" />
-            </motion.div>
+            </div>
           </div>
 
           {/* DESCRIPTION */}
-          <motion.p
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="text-lg text-muted-foreground leading-relaxed max-w-2xl"
-          >
+          <p className="text-lg text-muted-foreground leading-relaxed max-w-2xl">
             Full-Stack Developer specializing in building high-performance web applications using{" "}
             <span className="text-foreground font-semibold">PostgreSQL, Express.js, React, Node.js</span>, and{" "}
             <span className="text-foreground font-semibold">Next.js</span>. Experienced in architecting robust RESTful APIs, relational databases, and scalable user interfaces.
-          </motion.p>
+          </p>
 
           {/* BUTTON GROUP */}
           <motion.div
@@ -170,16 +157,13 @@ export function Hero() {
 
         {/* RIGHT COLUMN: PROFILE CARD + INTERACTIVE 3D ORB */}
         <div className="lg:col-span-5 flex justify-center">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="relative w-full max-w-sm"
-          >
-            {/* Ambient 3D Orb halo behind the card */}
-            <div className="absolute -inset-12 -z-10 opacity-70 pointer-events-none">
-              <HeroTechOrb />
-            </div>
+          <div className="relative w-full max-w-sm">
+            {/* Ambient 3D Orb halo behind the card (deferred until idle) */}
+            {mountOrb && (
+              <div className="absolute -inset-12 -z-10 opacity-70 pointer-events-none">
+                <HeroTechOrb />
+              </div>
+            )}
 
             <div className="relative rounded-2xl p-2.5 bg-card/85 backdrop-blur-xl border border-border/80 shadow-2xl overflow-hidden group ring-1 ring-white/5">
               {/* Toggle between Profile Photo & Interactive 3D Orb */}
@@ -206,8 +190,9 @@ export function Hero() {
                     src="/photo.png"
                     alt="Vishal Sharma - PERN Full-Stack Developer & Software Engineer"
                     fill
-                    priority
-                    sizes="(max-width: 768px) 100vw, 400px"
+                    preload
+                    fetchPriority="high"
+                    sizes="(max-width: 640px) 90vw, 384px"
                     onError={() => setImgError(true)}
                     className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
                   />
@@ -230,7 +215,7 @@ export function Hero() {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

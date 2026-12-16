@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   Calendar,
   Clock,
@@ -283,11 +284,19 @@ export default async function BlogDetailsPage({
 
           {/* Featured / Cover Image */}
           {post.coverImage && (
-            <div className="rounded-2xl overflow-hidden border border-border/80 aspect-video bg-muted/20 shadow-md">
-              <img
+            <div className="relative rounded-2xl overflow-hidden border border-border/80 aspect-video bg-muted/20 shadow-md">
+              <Image
                 src={post.coverImage}
                 alt={post.title}
-                className="w-full h-full object-cover"
+                fill
+                preload
+                fetchPriority="high"
+                sizes="(max-width: 768px) 95vw, (max-width: 1200px) 90vw, 1088px"
+                unoptimized={
+                  !post.coverImage.startsWith("/") &&
+                  !post.coverImage.includes("res.cloudinary.com")
+                }
+                className="object-cover"
               />
             </div>
           )}

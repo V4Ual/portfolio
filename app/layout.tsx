@@ -9,8 +9,16 @@ import { PageProgressBar } from "@/components/PageProgressBar"
 import { getBaseUrl } from "@/lib/utils"
 import "./globals.css"
 
-const _geist = Geist({ subsets: ["latin"] })
-const _geistMono = Geist_Mono({ subsets: ["latin"] })
+const _geist = Geist({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-geist-sans",
+})
+const _geistMono = Geist_Mono({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-geist-mono",
+})
 
 export const viewport = {
   width: "device-width",
@@ -81,12 +89,24 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: "/logo.png",
+        url: "/icon.svg",
+        type: "image/svg+xml",
+      },
+      {
+        url: "/icon-light-32x32.png",
+        media: "(prefers-color-scheme: light)",
+        sizes: "32x32",
+        type: "image/png",
+      },
+      {
+        url: "/icon-dark-32x32.png",
+        media: "(prefers-color-scheme: dark)",
+        sizes: "32x32",
         type: "image/png",
       },
     ],
-    shortcut: "/logo.png",
-    apple: "/logo.png",
+    shortcut: "/icon.svg",
+    apple: "/apple-icon.png",
   },
   verification: {
     google:
@@ -140,11 +160,12 @@ export default function RootLayout({
   }
 
   return (
-    <html lang="en" suppressHydrationWarning className={`${_geist.className}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${_geist.className} ${_geist.variable} ${_geistMono.variable}`}
+    >
       <head>
-        <link rel="icon" href="/logo.png" type="image/png" />
-        <link rel="shortcut icon" href="/logo.png" type="image/png" />
-        <link rel="apple-touch-icon" href="/logo.png" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
